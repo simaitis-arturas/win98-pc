@@ -1,0 +1,59 @@
+VELOCITY9X STANDARD-VGA RECOVERY
+
+Preferred recovery is to restore the cold pre-install disk and NVR/CMOS copy.
+That is the only recovery method that restores all registry and device state.
+
+If restoring the backup is inconvenient:
+
+1. Power off the VM.
+2. Start it and press F8 before Windows starts.
+3. Choose Safe Mode. If Safe Mode cannot display, use the backup instead.
+4. Open Control Panel, System, Device Manager, Display adapters.
+5. Remove the Velocity9x display adapter entry.
+6. Reboot and choose Standard PCI Graphics Adapter (VGA) when detected.
+7. After the standard VGA desktop works, remove V9XDISP.DRV and V9XMINI.VXD
+   from C:\WINDOWS\SYSTEM only if Windows no longer references them.
+
+Do not delete the active Velocity9x files before switching the adapter back to
+standard VGA. Do not overwrite the known-good backup with a failed boot.
+
+AFTER AN UPDATE FROM "CHECK FOR UPDATES"
+
+The updater keeps the files it replaced in C:\V9XDIAG\UPDATE\BACKUP\V<old
+version>, for example V0_15_0, with REGISTRY.REG (the old display settings)
+and OEM.INF (the old INF). If Windows does not reach a desktop after the
+update restart:
+
+1. Press F8 before Windows starts and choose Safe Mode Command Prompt Only.
+2. Copy the old files back. Every program file in the folder came from
+   C:\WINDOWS\SYSTEM, the Glide and 3DCIF DLLs among them, so copy them all
+   by type, for example:
+      CD C:\V9XDIAG\UPDATE\BACKUP\V0_15_0
+      COPY *.DRV C:\WINDOWS\SYSTEM
+      COPY *.VXD C:\WINDOWS\SYSTEM
+      COPY *.DLL C:\WINDOWS\SYSTEM
+      COPY *.EXE C:\WINDOWS\SYSTEM
+   "File not found" for a type the folder does not hold is harmless. A
+   file that is new in the update has no old copy and stays. Do not copy
+   OEM.INF or REGISTRY.REG into SYSTEM.
+3. Restart. Once the desktop is back, double-click REGISTRY.REG in the same
+   folder to restore the old display settings, and restart again.
+
+IF THE DESKTOP IS CORRUPTED OR HANGS AFTER WRITE-COMBINING WAS ENABLED
+
+On a card that write-combines its frame buffer (the Rage 128 from 0.29.0,
+the GMA 950, GMA 900, GMA 3150 and Ironlake HD Graphics from 0.30.0;
+C:\V9XDIAG\V9XBOOT.INI
+then has a line starting MtrrWrite=ok), the driver
+can be told not to:
+
+1. Press F8 before Windows starts and choose Safe Mode Command Prompt Only.
+2. Type:
+      ECHO OFF>C:\V9XDIAG\NOWC.TXT
+3. Restart. V9XBOOT.INI then reads MtrrWrite=off-marker. Delete
+   C:\V9XDIAG\NOWC.TXT to turn write-combining back on.
+
+After a failed LIVE mode switch (garbled desktop without a crash), a plain
+reboot is usually sufficient: the boot-time mode path is unchanged and will
+re-enter the registry-selected mode. Use the steps above only if the machine
+no longer reaches the desktop.

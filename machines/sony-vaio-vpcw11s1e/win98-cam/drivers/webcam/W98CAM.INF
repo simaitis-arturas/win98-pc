@@ -1,0 +1,91 @@
+; W98CAM.INF - USB Video Class (UVC) cameras for Windows 98 SE: the VAIO's
+; built-in camera (Chicony) by its own ID, any other UVC camera by its class.
+; W98CAM.SYS is a stream class (WDM Kernel Streaming) video
+; capture driver: Video for Windows programs (NetMeeting, Camera, ...) use it
+; through Windows' "Microsoft WDM Image Capture", DirectShow programs directly.
+; Installs on the whole USB device, so Windows does not split it into
+; interfaces with its composite-device driver. docs/KS-NOTES.md 1.2-1.4, 8.D.
+;
+; Unofficial. Not made or supported by Chicony or Sony.
+
+[Version]
+Signature="$CHICAGO$"
+Class=Image
+ClassGUID={6bdd1fc6-810f-11d0-bec7-08002be2092f}
+Provider=%PROVIDER%
+LayoutFile=layout.inf, layout1.inf, layout2.inf
+DriverVer=12/01/2026,1.0.0.0
+
+[ClassInstall]
+AddReg=Class.AddReg
+
+[Class.AddReg]
+HKR,,,,%CLASSNAME%
+
+[Manufacturer]
+%MFG%=Models
+
+[Models]
+%VAIO.Desc%=W98CAM, USB\VID_04F2&PID_B172
+; any other USB Video Class camera (the compatible IDs Windows 98 gives one)
+%UVC.Desc%=W98CAM.UVC, USB\CLASS_0E&SUBCLASS_01&PROT_00
+%UVC.Desc%=W98CAM.UVC, USB\CLASS_0E&SUBCLASS_01
+
+[W98CAM]
+Include=ks.inf, kscaptur.inf
+Needs=KS.Registration, KSCAPTUR.Registration
+CopyFiles=W98CAM.Files
+AddReg=W98CAM.AddReg
+
+[W98CAM.AddReg]
+HKR,,DevLoader,,*ntkern
+HKR,,NTMPDriver,,W98CAM.SYS
+
+[W98CAM.Interfaces]
+AddInterface={65E8773D-8F56-11D0-A3B9-00A0C9223196},GLOBAL,W98CAM.Intf
+AddInterface={6994AD05-93EF-11D0-A3CC-00A0C9223196},GLOBAL,W98CAM.Intf
+
+[W98CAM.Intf]
+AddReg=W98CAM.Intf.AddReg
+
+[W98CAM.Intf.AddReg]
+HKR,,CLSID,,{17CCA71B-ECD7-11D0-B908-00A0C9223196}
+HKR,,FriendlyName,,%VAIO.Desc%
+
+; the same driver for any other camera; only the name differs
+[W98CAM.UVC]
+Include=ks.inf, kscaptur.inf
+Needs=KS.Registration, KSCAPTUR.Registration
+CopyFiles=W98CAM.Files
+AddReg=W98CAM.AddReg
+
+[W98CAM.UVC.Interfaces]
+AddInterface={65E8773D-8F56-11D0-A3B9-00A0C9223196},GLOBAL,W98CAM.UVC.Intf
+AddInterface={6994AD05-93EF-11D0-A3CC-00A0C9223196},GLOBAL,W98CAM.UVC.Intf
+
+[W98CAM.UVC.Intf]
+AddReg=W98CAM.UVC.Intf.AddReg
+
+[W98CAM.UVC.Intf.AddReg]
+HKR,,CLSID,,{17CCA71B-ECD7-11D0-B908-00A0C9223196}
+HKR,,FriendlyName,,%UVC.Desc%
+
+[W98CAM.Files]
+W98CAM.SYS
+
+[DestinationDirs]
+W98CAM.Files=10,System32\Drivers
+
+[SourceDisksNames]
+99=%DISK%,,
+
+[SourceDisksFiles]
+W98CAM.SYS=99
+
+[Strings]
+PROVIDER="VAIO98 (unofficial)"
+MFG="USB cameras"
+CLASSNAME="Imaging devices"
+DISK="Camera driver (the folder with W98CAM.INF)"
+VAIO.Desc="Chicony USB 2.0 Camera"
+UVC.Desc="USB Video Camera"

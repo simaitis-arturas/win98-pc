@@ -1,0 +1,45 @@
+; SYSNUL98.INF - names devices that need no driver on Windows 98 SE, so they
+; stop showing up as "Other devices" with a yellow "?" (Code 28).
+;
+;   PCI\VEN_8086&DEV_27DA  Intel 82801G (ICH7) SMBus Controller
+;       Windows 98 has no use for the SMBus. Intel's own chipset INF does the
+;       same thing: it installs no driver, only a name.
+;   PCI\VEN_8086&DEV_27A6  Intel GMA 950 secondary display function
+;       The chip's second PCI function. Windows 98 gives it the Standard VGA
+;       driver and treats it as a second screen; it needs no driver at all.
+;
+; VAIO System Setup (VAIOSETUP.EXE) installs these by itself.
+;
+; Install from Device Manager: select the device, Properties, Reinstall
+; Driver, "Display a list of all the drivers...", Have Disk, point at this
+; folder.
+;
+; Unofficial. Not made or supported by Intel, Ricoh or Sony.
+
+[Version]
+Signature="$CHICAGO$"
+Class=System
+ClassGUID={4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=12/01/2026,1.0.0.0
+
+[Manufacturer]
+%Intel%=Intel
+
+[Intel]
+%ICH7SMB.DeviceDesc%=NO_DRV, PCI\VEN_8086&DEV_27DA
+%GMA950B.DeviceDesc%=NO_DRV, PCI\VEN_8086&DEV_27A6
+
+; No driver: nothing to copy, no DevLoader. The registry value only keeps the
+; section from being empty.
+[NO_DRV]
+AddReg=NO_DRV.AddReg
+
+[NO_DRV.AddReg]
+HKR,,NoDriver,,"1"
+
+[Strings]
+Provider="VAIO98 (unofficial)"
+Intel="Intel"
+ICH7SMB.DeviceDesc="Intel(R) 82801G (ICH7 Family) SMBus Controller - 27DA"
+GMA950B.DeviceDesc="Intel(R) GMA 950 secondary display function"

@@ -1,0 +1,7 @@
+Built from https://github.com/simaitis-arturas/win98-cam.git
+Commit: 0776671f3695a78bfbe84d71d526499ab2423918
+Date: 2026-12-01
+Subject: Initial commit
+
+with its build.sh. The same commit builds these files byte for byte;
+./update.sh --check win98-cam compares them.

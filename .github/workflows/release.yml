@@ -1,0 +1,74 @@
+# Makes a release, only when started by hand: Actions > release > Run
+# workflow (on main), or
+#
+#   gh workflow run release -f version=1.0.0
+#
+# The version asked for must be the one in the VERSION file, in the form
+# X.Y.Z (semantic versioning), and must not be released yet. It builds and tests main, then tags that commit v<VERSION>
+# and publishes the release with the archive and its SHA-256 checksum.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (as in the VERSION file)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Only from main
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::releases are made from main, not $GITHUB_REF_NAME"
+            exit 1
+          fi
+      - name: The version is the VERSION file's, as X.Y.Z
+        env:
+          WANT: ${{ inputs.version }}
+        run: |
+          have=$(cat VERSION)
+          if ! printf '%s\n' "$have" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::VERSION says $have: it must be X.Y.Z"
+            exit 1
+          fi
+          if [ "${WANT#v}" != "$have" ]; then
+            echo "::error::asked for $WANT, but VERSION says $have"
+            exit 1
+          fi
+      - name: Not released yet
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v$(cat VERSION)" > /dev/null; then
+            echo "::error::v$(cat VERSION) is released already: change VERSION first"
+            exit 1
+          fi
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: vaio98-${{ github.sha }}
+          path: release
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(cat VERSION)
+          gh release create "v$v" release/*.zip release/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "VAIO98 $v" --generate-notes

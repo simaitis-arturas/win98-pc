@@ -1,0 +1,7 @@
+Built from https://github.com/simaitis-arturas/win98-laptop.git
+Commit: bc1ec96e7826ca37c8ed4674f4a0c74061b35c53
+Date: 2026-12-01
+Subject: Initial commit
+
+with its build.sh. The same commit builds these files byte for byte;
+./update.sh --check win98-laptop compares them.

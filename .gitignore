@@ -1,0 +1,10 @@
+# build output
+build/
+dist/
+release/
+build.log
+*.o
+*.obj
+.DS_Store
+__pycache__/
+*.pyc

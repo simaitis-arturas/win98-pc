@@ -1,0 +1,199 @@
+Velocity9x third-party notices
+==============================
+
+Velocity9x is licensed under the GNU General Public License, version 3.
+V9XHAL.DLL (and, for the NVIDIA package, V9XDISP.DRV) also contains the
+following works under their own licences.
+
+
+ATI Rage 128 CCE microcode
+--------------------------
+
+The microcode V9XHAL.DLL loads into the ATI Rage 128's command engine
+(CCE) is linux-firmware's r128/r128_cce.bin, carried unchanged as data.
+
+Copyright 2000 Advanced Micro Devices, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice (including the next
+paragraph) shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+AMD Evergreen and R6xx command processor microcode
+--------------------------------------------------
+
+The microcode V9XHAL.DLL loads into the command processor of the AMD
+Radeon HD 5450, HD 7470, HD 5770, HD 5570, HD 7570, HD 7660D and HD 2600
+XT is linux-firmware's radeon/CEDAR_pfp.bin, radeon/CEDAR_me.bin,
+radeon/CAICOS_pfp.bin, radeon/CAICOS_me.bin, radeon/JUNIPER_pfp.bin,
+radeon/JUNIPER_me.bin, radeon/REDWOOD_me.bin (radeon/REDWOOD_pfp.bin is
+radeon/CEDAR_pfp.bin byte for byte), radeon/TURKS_pfp.bin
+(radeon/TURKS_me.bin is radeon/CAICOS_me.bin byte for byte), radeon/ARUBA_pfp.bin,
+radeon/ARUBA_me.bin, radeon/RV630_pfp.bin and radeon/RV630_me.bin,
+carried unchanged as data. linux-firmware's WHENCE: "Licence:
+Redistributable. See LICENSE.radeon for details." LICENSE.radeon follows.
+
+Copyright (C) 2009-2017  Advanced Micro Devices, Inc. All rights reserved.
+
+REDISTRIBUTION: Permission is hereby granted, free of any license fees,
+to any person obtaining a copy of this microcode (the "Software"), to
+install, reproduce, copy and distribute copies, in binary form only, of
+the Software and to permit persons to whom the Software is provided to
+do the same, provided that the following conditions are met:
+
+No reverse engineering, decompilation, or disassembly of this Software
+is permitted.
+
+Redistributions must reproduce the above copyright notice, this
+permission notice, and the following disclaimers and notices in the
+Software documentation and/or other materials provided with the
+Software.
+
+DISCLAIMER: THE USE OF THE SOFTWARE IS AT YOUR SOLE RISK.  THE SOFTWARE
+IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND AND COPYRIGHT
+HOLDER AND ITS LICENSORS EXPRESSLY DISCLAIM ALL WARRANTIES, EXPRESS AND
+IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.
+COPYRIGHT HOLDER AND ITS LICENSORS DO NOT WARRANT THAT THE SOFTWARE WILL
+MEET YOUR REQUIREMENTS, OR THAT THE OPERATION OF THE SOFTWARE WILL BE
+UNINTERRUPTED OR ERROR-FREE.  THE ENTIRE RISK ASSOCIATED WITH THE USE OF
+THE SOFTWARE IS ASSUMED BY YOU.  FURTHERMORE, COPYRIGHT HOLDER AND ITS
+LICENSORS DO NOT WARRANT OR MAKE ANY REPRESENTATIONS REGARDING THE USE
+OR THE RESULTS OF THE USE OF THE SOFTWARE IN TERMS OF ITS CORRECTNESS,
+ACCURACY, RELIABILITY, CURRENTNESS, OR OTHERWISE.
+
+DISCLAIMER: UNDER NO CIRCUMSTANCES INCLUDING NEGLIGENCE, SHALL COPYRIGHT
+HOLDER AND ITS LICENSORS OR ITS DIRECTORS, OFFICERS, EMPLOYEES OR AGENTS
+("AUTHORIZED REPRESENTATIVES") BE LIABLE FOR ANY INCIDENTAL, INDIRECT,
+SPECIAL OR CONSEQUENTIAL DAMAGES (INCLUDING DAMAGES FOR LOSS OF BUSINESS
+PROFITS, BUSINESS INTERRUPTION, LOSS OF BUSINESS INFORMATION, AND THE
+LIKE) ARISING OUT OF THE USE, MISUSE OR INABILITY TO USE THE SOFTWARE,
+BREACH OR DEFAULT, INCLUDING THOSE ARISING FROM INFRINGEMENT OR ALLEGED
+INFRINGEMENT OF ANY PATENT, TRADEMARK, COPYRIGHT OR OTHER INTELLECTUAL
+PROPERTY RIGHT EVEN IF COPYRIGHT HOLDER AND ITS AUTHORIZED
+REPRESENTATIVES HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.  IN
+NO EVENT SHALL COPYRIGHT HOLDER OR ITS AUTHORIZED REPRESENTATIVES TOTAL
+LIABILITY FOR ALL DAMAGES, LOSSES, AND CAUSES OF ACTION (WHETHER IN
+CONTRACT, TORT (INCLUDING NEGLIGENCE) OR OTHERWISE) EXCEED THE AMOUNT OF
+US$10.
+
+Notice:  The Software is subject to United States export laws and
+regulations.  You agree to comply with all domestic and international
+export laws and regulations that apply to the Software, including but
+not limited to the Export Administration Regulations administered by the
+U.S. Department of Commerce and International Traffic in Arm Regulations
+administered by the U.S. Department of State.  These laws include
+restrictions on destinations, end users and end use.
+
+
+AMD Carrizo, Mullins and Oland SDMA and graphics microcode
+----------------------------------------------------------
+
+The microcode V9XHAL.DLL loads into the AMD Radeon R7E's (Carrizo) SDMA
+engine, its RLC and its command processor's PFP, CE and ME microengines
+is the payload of linux-firmware's amdgpu/carrizo_sdma.bin,
+carrizo_rlc.bin, carrizo_pfp.bin, carrizo_ce.bin and carrizo_me.bin,
+carried unchanged as data. For the AMD Radeon R3E (Mullins) it is the
+payload of amdgpu/mullins_sdma.bin, mullins_rlc.bin, mullins_pfp.bin,
+mullins_ce.bin and mullins_me.bin, the same way. For AMD Oland cards
+(Radeon R7 240 class) it is the payload of amdgpu/oland_rlc.bin,
+oland_pfp.bin, oland_ce.bin and oland_me.bin, the same way; Oland's DMA
+engine takes no microcode. For the AMD FirePro W4100 (Cape Verde), W7000
+(Pitcairn) and W9000 (Tahiti) it is the payload of amdgpu/verde_rlc.bin,
+verde_pfp.bin, verde_me.bin, pitcairn_rlc.bin, pitcairn_pfp.bin and
+tahiti_rlc.bin, the same way; their other images (verde_ce.bin,
+pitcairn_ce.bin, pitcairn_me.bin, tahiti_pfp.bin, tahiti_ce.bin and
+tahiti_me.bin) are byte for byte ones named above and are carried once.
+linux-firmware's WHENCE: "Licence:
+Redistributable. See LICENSE.amdgpu for details." LICENSE.amdgpu follows.
+
+Copyright (C) 2024  Advanced Micro Devices, Inc. All rights reserved.
+
+REDISTRIBUTION: Permission is hereby granted, free of any license fees,
+to any person obtaining a copy of this microcode (the "Software"), to
+install, reproduce, copy and distribute copies, in binary form only, of
+the Software and to permit persons to whom the Software is provided to
+do the same, provided that the following conditions are met:
+
+No reverse engineering, decompilation, or disassembly of this Software
+is permitted.
+
+Redistributions must reproduce the above copyright notice, this
+permission notice, and the following disclaimers and notices in the
+Software documentation and/or other materials provided with the
+Software.
+
+DISCLAIMER: THE USE OF THE SOFTWARE IS AT YOUR SOLE RISK.  THE SOFTWARE
+IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND AND COPYRIGHT
+HOLDER AND ITS LICENSORS EXPRESSLY DISCLAIM ALL WARRANTIES, EXPRESS AND
+IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.
+COPYRIGHT HOLDER AND ITS LICENSORS DO NOT WARRANT THAT THE SOFTWARE WILL
+MEET YOUR REQUIREMENTS, OR THAT THE OPERATION OF THE SOFTWARE WILL BE
+UNINTERRUPTED OR ERROR-FREE.  THE ENTIRE RISK ASSOCIATED WITH THE USE OF
+THE SOFTWARE IS ASSUMED BY YOU.  FURTHERMORE, COPYRIGHT HOLDER AND ITS
+LICENSORS DO NOT WARRANT OR MAKE ANY REPRESENTATIONS REGARDING THE USE
+OR THE RESULTS OF THE USE OF THE SOFTWARE IN TERMS OF ITS CORRECTNESS,
+ACCURACY, RELIABILITY, CURRENTNESS, OR OTHERWISE.
+
+DISCLAIMER: UNDER NO CIRCUMSTANCES INCLUDING NEGLIGENCE, SHALL COPYRIGHT
+HOLDER AND ITS LICENSORS OR ITS DIRECTORS, OFFICERS, EMPLOYEES OR AGENTS
+("AUTHORIZED REPRESENTATIVES") BE LIABLE FOR ANY INCIDENTAL, INDIRECT,
+SPECIAL OR CONSEQUENTIAL DAMAGES (INCLUDING DAMAGES FOR LOSS OF BUSINESS
+PROFITS, BUSINESS INTERRUPTION, LOSS OF BUSINESS INFORMATION, AND THE
+LIKE) ARISING OUT OF THE USE, MISUSE OR INABILITY TO USE THE SOFTWARE,
+BREACH OR DEFAULT, INCLUDING THOSE ARISING FROM INFRINGEMENT OR ALLEGED
+INFRINGEMENT OF ANY PATENT, TRADEMARK, COPYRIGHT OR OTHER INTELLECTUAL
+PROPERTY RIGHT EVEN IF COPYRIGHT HOLDER AND ITS AUTHORIZED
+REPRESENTATIVES HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.  IN
+NO EVENT SHALL COPYRIGHT HOLDER OR ITS AUTHORIZED REPRESENTATIVES TOTAL
+LIABILITY FOR ALL DAMAGES, LOSSES, AND CAUSES OF ACTION (WHETHER IN
+CONTRACT, TORT (INCLUDING NEGLIGENCE) OR OTHERWISE) EXCEED THE AMOUNT OF
+US$10.
+
+Notice:  The Software is subject to United States export laws and
+regulations.  You agree to comply with all domestic and international
+export laws and regulations that apply to the Software, including but
+not limited to the Export Administration Regulations administered by the
+U.S. Department of Commerce and International Traffic in Arm Regulations
+administered by the U.S. Department of State.  These laws include
+restrictions on destinations, end users and end use.
+
+
+NVIDIA RIVA 128 register tables
+-------------------------------
+
+The register and instance values with which V9XHAL.DLL and the NVIDIA
+package's V9XDISP.DRV bring up the RIVA 128's 2D engine are taken from
+Linux rivafb's riva_tbl.h, and the engine's state load and busy test
+follow its riva_hw.c. Both files carry this notice, which their licence
+asks to be included with code derived from them:
+
+  Copyright 1993-1999 NVIDIA, Corporation.  All rights reserved.
+
+  NVIDIA, CORPORATION MAKES NO REPRESENTATION ABOUT THE SUITABILITY
+  OF THIS SOURCE CODE FOR ANY PURPOSE.  IT IS PROVIDED "AS IS"
+  WITHOUT EXPRESS OR IMPLIED WARRANTY OF ANY KIND.  NVIDIA, CORPORATION
+  DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOURCE CODE, INCLUDING
+  ALL IMPLIED WARRANTIES OF MERCHANTABILITY, NONINFRINGEMENT, AND
+  FITNESS FOR A PARTICULAR PURPOSE.  IN NO EVENT SHALL NVIDIA,
+  CORPORATION BE LIABLE FOR ANY SPECIAL, INDIRECT, INCIDENTAL, OR
+  CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+  OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE
+  OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE
+  OR PERFORMANCE OF THIS SOURCE CODE.

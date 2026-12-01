@@ -1,0 +1,7 @@
+Built from https://github.com/simaitis-arturas/win98-card.git
+Commit: 7dcf91e91bd2824be13f2b4c8be0938fbb487bd2
+Date: 2026-12-01
+Subject: Initial commit
+
+with its build.sh. The same commit builds these files byte for byte;
+./update.sh --check win98-card compares them.

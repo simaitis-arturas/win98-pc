@@ -1,0 +1,3 @@
+# Every change needs the owner's review (used by the branch protection
+# that .github/protect-main.sh switches on).
+* @simaitis-arturas
