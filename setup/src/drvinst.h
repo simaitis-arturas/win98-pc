@@ -38,7 +38,7 @@ int install_file(int id, const char *dir, const char *name, const char *what);
 
 /* writes every INF to INF\OTHER, so whatever Windows installs during a
  * hardware refresh is set up the current way (the card-reader .MPDs are put in
- * by VAIOSETUP's install_file, which can replace a file in use at restart).
+ * by SETUP's install_file, which can replace a file in use at restart).
  * The two network drivers' INFs only where they are there already: Windows
  * would take them for an adapter that is to keep another driver.
  * Ends with drivers_details() */
@@ -56,7 +56,7 @@ void fixes_end(void);
  * network adapter with the protocols bound only to it */
 void device_remove(const char *dev_key);
 
-/* The driver records (HKLM\Software\VAIO98\Drivers\<id>): what an install
+/* The driver records (HKLM\Software\WIN98PC\Drivers\<id>): what an install
  * put on the computer, so an uninstall can take exactly that out again.
  * ids: SD, MemoryStick, Camera, Ethernet, Audio, Display, WiFi, Bluetooth, Panel,
  * Names, Touchpad, Letters. */

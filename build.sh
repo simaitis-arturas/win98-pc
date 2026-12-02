@@ -2,14 +2,14 @@
 # Build every driver and package, run the host tests, and lay out the
 # release in dist/ - what goes on the USB stick:
 #
-#   dist/VAIO98/VAIOSETUP.EXE   the setup: every driver and program is a
+#   dist/WIN98PC/SETUP.EXE   the setup: every driver and program is a
 #                               check box in its Select Components page.
 #                               It installs from the two folders below.
-#   dist/VAIO98/Programs/       one folder per program, with its DLL / VxD
-#   dist/VAIO98/Drivers/        one folder per device: driver and INF
-#   dist/VAIO98/README.TXT
+#   dist/WIN98PC/Programs/       one folder per program, with its DLL / VxD
+#   dist/WIN98PC/Drivers/        one folder per device: driver and INF
+#   dist/WIN98PC/README.TXT
 #
-# and the same as one archive: release/vaio98-<version>.zip
+# and the same as one archive: release/win98pc-<version>.zip
 #
 # Intermediate files go to build/.
 #
@@ -51,7 +51,7 @@ s=$b/sys
 crlf "$D/system-inf/SYSNUL98.INF" "$s/SYSNUL98.INF"
 crlf "$D/system-inf/VAIOLCD.INF" "$s/VAIOLCD.INF"
 
-S=$dist/VAIO98
+S=$dist/WIN98PC
 R=$S/Drivers
 G=$S/Programs
 mkdir -p "$G" "$R/System-Devices" "$R/Ricoh-SD" "$R/Webcam" "$R/Memory-Stick" \
@@ -89,7 +89,7 @@ crlf "$root/LICENSE" "$S/LICENSE.TXT"
 
 echo "== Archive"
 mkdir -p "$root/release"
-zipf=$root/release/vaio98-$version.zip
+zipf=$root/release/win98pc-$version.zip
 rm -f "$zipf"
 # The same commit gives the same archives, byte for byte: every file gets the
 # commit's time (SOURCE_DATE_EPOCH overrides it) and goes in in sorted order.
@@ -101,7 +101,7 @@ for d, dirs, files in os.walk(sys.argv[1]):
     for n in dirs + files:
         os.utime(os.path.join(d, n), (t, t))' "$dist" "$stamp"
 pack() { (cd "$dist" && find "$2" | LC_ALL=C sort | TZ=UTC zip -q -X "$1" -@); }
-pack "$zipf" VAIO98
+pack "$zipf" WIN98PC
 echo "done: $dist"
 (cd "$dist" && find . -type f | sort | xargs ls -l)
 ls -l "$zipf"

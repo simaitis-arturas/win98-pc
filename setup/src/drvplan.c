@@ -310,16 +310,31 @@ static int already_named(const struct dev *d)
     return eq_ci(d->cls, "System") && eq_ci(d->provider, PROVIDER);
 }
 
+static const struct machine machines[] = {
+    { MACHINE_VAIO_VPCW11, "SUBSYS_9064104D", "Sony VAIO VPCW11S1E", 1 },
+    /* Atom N450, GMA 3150, NM10. No machine file in win98-laptop yet */
+    { MACHINE_SAMSUNG_N450, "SUBSYS_C072144D", "Samsung netbook (Atom N450)", 0 },
+    { MACHINE_OTHER, "", "this computer", 0 },
+};
+
+const struct machine *machine_of(const struct scan_result *r)
+{
+    unsigned m;
+    int i;
+    for (m = 0; machines[m].id != MACHINE_OTHER; m++)
+        for (i = 0; i < r->count; i++)
+            if (has_ci(r->devs[i].key, machines[m].subsys))
+                return &machines[m];
+    return &machines[m];
+}
+
 int plan_fixes(const struct scan_result *r, struct fix *out, int max)
 {
     int i, n = 0;
     int bt = -1;                    /* the device the Bluetooth setup is for */
-    int vaio = 0;                   /* this is the VAIO VPCW11 (its devices carry subsystem 9064:104D) */
+    int vaio = machine_of(r)->id == MACHINE_VAIO_VPCW11;
     struct fix *f;
 
-    for (i = 0; i < r->count; i++)
-        if (has_ci(r->devs[i].key, "SUBSYS_9064104D"))
-            vaio = 1;
     for (i = 0; i < r->count; i++) {
         const struct dev *d = &r->devs[i];
         char ids[20];

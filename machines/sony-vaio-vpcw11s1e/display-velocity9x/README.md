@@ -72,7 +72,7 @@ Standard VGA. The driver's own diagnostics folder `C:\V9XDIAG` is left.
 Replace the folder in `vendor/` with a new release's Intel package and add
 the `LICENSE`. Change the version, tag, commit and hash here and in
 `SOURCE.TXT`, the folder name in `build.sh`, and the version in `fix_name`
-(`setup/src/vaiosetup.c`) and in the plan's text (`setup/src/drvplan.c`). If
+(`setup/src/setup.c`) and in the plan's text (`setup/src/drvplan.c`). If
 the INF copies other files than before, change `v9x_files[]` and the
 `Display` line of `defs[]` in `setup/src/drvinst.c`, and `src_files[]` in
-`setup/src/vaiosetup.c`.
+`setup/src/setup.c`.

@@ -1,5 +1,5 @@
 /*
- * bt.c - the Bluetooth driver part of VAIOSETUP.EXE: W98BT.SYS for the USB
+ * bt.c - the Bluetooth driver part of SETUP.EXE: W98BT.SYS for the USB
  * Bluetooth radio, found by its USB class (any radio; the VAIO's own also by
  * its hardware id). The .SYS goes to Windows\SYSTEM32\DRIVERS and its INF to
  * Windows\INF\OTHER. A radio Windows has given another driver (the generic
@@ -8,7 +8,7 @@
  * installs W98BT.SYS for it without asking for a disk. Files in use are
  * replaced at the next restart (WININIT.INI). The files come from the
  * release's Drivers folder (payload). BtTray is one of the programs in
- * vaiosetup.c.
+ * setup.c.
  */
 #include <windows.h>
 #include "setup.h"

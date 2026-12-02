@@ -1,7 +1,7 @@
 #!/bin/sh
-# Build VAIOSETUP.EXE: the setup wizard. It installs the drivers and programs
+# Build SETUP.EXE: the setup wizard. It installs the drivers and programs
 # from the Programs and Drivers folders next to it, and runs the host tests.
-#   src/vaiosetup.c   the wizard, the programs and their registry records
+#   src/setup.c   the wizard, the programs and their registry records
 #   src/drvplan.c     which drivers this computer still needs (host-tested)
 #   src/drvinst.c     installs them
 #   src/wifi.c        the Wi-Fi card's IRQ
@@ -18,10 +18,10 @@ out=$(cd "$1" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# Only the icon is inside VAIOSETUP.EXE; everything it installs is read from
-# the Programs and Drivers folders next to it (src_files[] in src/vaiosetup.c).
-printf '1 ICON "%s"\n' "$here/vaiosetup.ico" > "$work/vaiosetup.rc"
-i686-w64-mingw32-windres "$work/vaiosetup.rc" -O coff -o "$work/vaiosetup_res.o"
+# Only the icon is inside SETUP.EXE; everything it installs is read from
+# the Programs and Drivers folders next to it (src_files[] in src/setup.c).
+printf '1 ICON "%s"\n' "$here/setup.ico" > "$work/setup.rc"
+i686-w64-mingw32-windres "$work/setup.rc" -O coff -o "$work/setup_res.o"
 CC=i686-w64-mingw32-gcc
 s=$here/src
 # the device scan's classification and text report
@@ -47,7 +47,7 @@ LDFLAGS="-nostdlib -mwindows -Wl,--subsystem,windows:4.0 -Wl,--major-os-version,
          -Wl,--minor-os-version,0 -Wl,--disable-dynamicbase -Wl,--disable-nxcompat -Wl,--no-insert-timestamp -Wl,--strip-all
          -e _WinMainCRTStartup"
 # shellcheck disable=SC2086
-$CC $CFLAGS -I$here/src -o "$out/VAIOSETUP.EXE" "$here/src/vaiosetup.c" "$here/src/wifi.c" "$here/src/bt.c" "$here/src/drvplan.c" "$here/src/drvinst.c" \
-    "$s/scan.c" "$s/devinfo.c" "$s/report.c" "$here/src/rt.c" "$work/vaiosetup_res.o" \
+$CC $CFLAGS -I$here/src -o "$out/SETUP.EXE" "$here/src/setup.c" "$here/src/wifi.c" "$here/src/bt.c" "$here/src/drvplan.c" "$here/src/drvinst.c" \
+    "$s/scan.c" "$s/devinfo.c" "$s/report.c" "$here/src/rt.c" "$work/setup_res.o" \
     $LDFLAGS -lcomctl32 -lavicap32 -lole32 -loleaut32 -lshell32 -ladvapi32 -lgdi32 -luser32 -lkernel32 -lgcc
-ls -l "$out/VAIOSETUP.EXE"
+ls -l "$out/SETUP.EXE"

@@ -1,5 +1,6 @@
-VAIO98 - DRIVERS AND PROGRAMS FOR WINDOWS 98 SE
-Sony VAIO VPCW11S1E. Unofficial. MIT licence (LICENSE.TXT); the sound
+WIN98PC - DRIVERS AND PROGRAMS FOR WINDOWS 98 SE
+Sony VAIO VPCW11S1E; a Samsung Atom N450 netbook (in progress).
+Unofficial. MIT licence (LICENSE.TXT); the sound
 and display drivers by others keep their own (in their folders).
 
 Windows 98 SE has to be installed with Windows 9x QuickInstall
@@ -9,22 +10,22 @@ supported way.
 INSTALL
   1. Copy this whole folder to C: first (reading the USB stick can
      freeze the netbook).
-  2. Run VAIOSETUP.EXE. Untick what you do not want, click Install.
+  2. Run SETUP.EXE. Untick what you do not want, click Install.
   3. Restart. Windows finds the devices again and installs their
      drivers. It may ask for the Windows 98 CD or one more restart. A
      fixed IP address has to be entered again.
 
 UPDATE
-  Run the new version's VAIOSETUP.EXE the same way. Settings and saved
+  Run the new version's SETUP.EXE the same way. Settings and saved
   Wi-Fi networks are kept.
 
 REMOVE
-  Add/Remove Programs > VAIO Devices for Windows 98, or
-  VAIOSETUP.EXE /uninstall.
+  Add/Remove Programs > WIN98PC Devices for Windows 98, or
+  SETUP.EXE /uninstall.
   No: the programs only. Yes: everything, the drivers too.
   Pictures and videos in My Documents\Camera are always kept.
 
-PROGRAMS (Start > Programs > VAIO98)
+PROGRAMS (Start > Programs > WIN98PC)
   Network Tray    Wi-Fi: click the network icon next to the clock, pick
                   a network, Connect. Open, WEP and WPA2-Personal.
                   Wi-Fi goes off while the network cable is in.

@@ -410,6 +410,12 @@ int main(int argc, char **argv)
     r.orphan_count = 3;
 
     n = plan_fixes(&r, f, FIX_MAX);
+    CHECK(machine_of(&r)->id == MACHINE_VAIO_VPCW11 && machine_of(&r)->laptop_tools);
+    {   /* a computer Setup does not know: drivers by its devices, nothing of one model's */
+        struct scan_result none;
+        memset(&none, 0, sizeof(none));
+        CHECK(machine_of(&none)->id == MACHINE_OTHER && !machine_of(&none)->laptop_tools);
+    }
 
     /* drivers, and proper names for the devices that need none; no removals or repairs */
     k = find(f, n, FX_NAME_ONLY, "SMBus");
@@ -437,7 +443,7 @@ int main(int argc, char **argv)
     CHECK(k >= 0 && f[k].want && f[k].dev == 8);
     CHECK(n == 8);
 
-    {   /* the first VAIOSETUP's SD install (PortDriver, Code 10): repaired; a failing right one: updated */
+    {   /* the first SETUP's SD install (PortDriver, Code 10): repaired; a failing right one: updated */
         struct dev sd[2];
         struct scan_result r2;
         memset(sd, 0, sizeof(sd));
@@ -794,6 +800,9 @@ int main(int argc, char **argv)
         memset(&rs, 0, sizeof(rs));
         rs.devs = sm;
         rs.count = m;
+        /* the machine, by its devices' subsystem id: no FnKeys or Laptop Manager for it yet */
+        CHECK(machine_of(&rs)->id == MACHINE_SAMSUNG_N450 && !machine_of(&rs)->laptop_tools);
+        CHECK(strstr(machine_of(&rs)->name, "Samsung") != 0);
         n = plan_fixes(&rs, f, FIX_MAX);
         k = find(f, n, FX_DISPLAY, "Velocity9x");
         CHECK(k >= 0 && f[k].dev == 0 && f[k].want && strstr(f[k].detail, "GMA 3150"));

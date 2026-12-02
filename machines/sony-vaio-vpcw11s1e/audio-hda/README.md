@@ -58,4 +58,4 @@ stream) is in its own `README.md`.
 
 Replace the files in `vendor/` with a new release's, rename the folder, and
 change the version and hashes here, in `build.sh` and in `fix_name` /
-`fix_desc` (`setup/src/vaiosetup.c`).
+`fix_desc` (`setup/src/setup.c`).

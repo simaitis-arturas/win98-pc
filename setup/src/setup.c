@@ -1,6 +1,6 @@
 /*
- * vaiosetup.c - VAIOSETUP.EXE: the one setup for the VAIO's devices on
- * Windows 98 SE.
+ * setup.c - SETUP.EXE: the one setup for a computer's devices on
+ * Windows 98 SE (the Sony VAIO VPCW11S1E, a Samsung Atom N450 netbook).
  *
  * A classic setup wizard that installs two kinds of things, each a row with
  * a check box:
@@ -9,14 +9,14 @@
  *     them) and Bluetooth (bt.c)
  *   - programs: Network Tray, BtTray, Camera, Laptop Manager, FnKeys
  * Everything is read from the Programs and Drivers folders next to
- * VAIOSETUP.EXE; the programs go to C:\Program Files\VAIO98 and
- * Start > Programs > VAIO98.
+ * SETUP.EXE; the programs go to C:\Program Files\WIN98PC and
+ * Start > Programs > WIN98PC.
  *
  * Every program Setup installs gets a record in the registry (apps[] and
  * "the records" below) that lists its files, and every driver one too
  * (drvinst.c), so an update or an uninstall removes exactly what was
  * installed, whatever version did it. Uninstall: Add/Remove Programs, or
- * "VAIOSETUP.EXE /uninstall"; a copy of Setup stays in the programs' folder
+ * "SETUP.EXE /uninstall"; a copy of Setup stays in the programs' folder
  * for it.
  *
  * ANSI Win32 only, no C runtime: runs on Windows 98.
@@ -30,17 +30,17 @@
 #include "drvinst.h"
 #include "setup.h"
 
-#define PRODUCT_NAME "VAIO Devices for Windows 98"
+#define PRODUCT_NAME "WIN98PC Devices for Windows 98"
 #define APP_TITLE   PRODUCT_NAME " Setup"
-#define DEF_FOLDER  "VAIO98"            /* C:\Program Files\VAIO98: every program */
-#define MENU_GROUP  "VAIO98"            /* Start > Programs > VAIO98: every shortcut */
-/* HKLM\Software\VAIO98: "Version" and "InstallDir" of the last install,
+#define DEF_FOLDER  "WIN98PC"            /* C:\Program Files\WIN98PC: every program */
+#define MENU_GROUP  "WIN98PC"            /* Start > Programs > WIN98PC: every shortcut */
+/* HKLM\Software\WIN98PC: "Version" and "InstallDir" of the last install,
  * Components\<program> and Drivers\<driver> (the records) */
-#define REG_APP     "Software\\VAIO98"
+#define REG_APP     "Software\\WIN98PC"
 #define REG_COMPS   REG_APP "\\Components"
-#define SETUP_EXE   "VAIOSETUP.EXE"     /* the copy in the programs' folder, for the uninstall */
+#define SETUP_EXE   "SETUP.EXE"     /* the copy in the programs' folder, for the uninstall */
 #define REG_CV      "Software\\Microsoft\\Windows\\CurrentVersion"
-#define REG_UNINST  REG_CV "\\Uninstall\\VAIO98"           /* the Add/Remove Programs entry */
+#define REG_UNINST  REG_CV "\\Uninstall\\WIN98PC"           /* the Add/Remove Programs entry */
 #define REG_RUN     "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
 #define REG_FOLDERS "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders"
 
@@ -218,8 +218,8 @@ void wininit_add(const char *dest, const char *src)
 /* What Setup installs lies next to it, in the folders it came with:
  *   Programs\   the programs and their helper VxDs
  *   Drivers\    one folder per device: the driver and its INF
- * Nothing it installs is inside VAIOSETUP.EXE itself. */
-static char src_root[MAX_PATH];     /* the folder VAIOSETUP.EXE is in */
+ * Nothing it installs is inside SETUP.EXE itself. */
+static char src_root[MAX_PATH];     /* the folder SETUP.EXE is in */
 
 static const struct { int id; const char *path; } src_files[] = {
     { RES_README,      "README.TXT" },
@@ -558,7 +558,7 @@ void remove_file(const char *path)
 /* ------------------------------------------------- the programs */
 
 /* what is on the computer already */
-/* What is installed is what the records say (HKLM\Software\VAIO98\Components
+/* What is installed is what the records say (HKLM\Software\WIN98PC\Components
  * and ...\Drivers); no file or device is looked at for it. */
 enum { CS_NEW,                      /* no record: offered, ticked */
        CS_UPDATE,                   /* a record of another version: offered as an update, ticked */
@@ -571,7 +571,7 @@ static int rec_state(int recorded, const char *ver)
 
 enum { IN_DIR, IN_SYSTEM };         /* a file's place: the programs' folder, Windows' SYSTEM folder */
 enum { FOR_ALL, FOR_WIFI, FOR_BT,   /* offered on every computer, or only with that hardware */
-       FOR_VAIO };                  /* only on the VAIO VPCW11: it holds that laptop's own numbers */
+       FOR_LAPTOP };                /* only on a laptop model FnKeys and Laptop Manager know */
 #define APP_FILES 3
 
 /* One program: its files, how it starts and its shortcut. To add a program,
@@ -606,26 +606,25 @@ static struct app apps[] = {
       "BtTray", 1, 0, "BtTray.lnk", "Search for Bluetooth devices", "BtTrayMain", FOR_BT, 0, 0 },
     { "Camera", "Camera", "Live picture, photos and video from the built-in camera.",
       { { RES_CAMERA, IN_DIR, "CAMERA.EXE" } },
-      0, 0, 0, "Camera.lnk", "Live picture from the camera; take pictures and record video", "VAIO98Camera",
-      FOR_ALL, 0, "Software\\VAIO98\\Camera" },
+      0, 0, 0, "Camera.lnk", "Live picture from the camera; take pictures and record video", "WIN98PCCamera",
+      FOR_ALL, 0, "Software\\WIN98PC\\Camera" },
     { "LaptopManager", "Laptop Manager",
       "Processor speed (Auto, Eco, Performance), Fn Lock and a battery icon, next to the clock.",
       { { RES_LAPMGR, IN_DIR, "LAPMGR.EXE" }, { RES_W98CPU, IN_SYSTEM, "W98CPU.VXD" } },
       "LaptopManager", 0, 1, "Laptop Manager.lnk", "Processor speed and temperature in the tray; Fn Lock",
-      "LaptopManagerMain", FOR_VAIO, 0, "Software\\LaptopManager" },
+      "LaptopManagerMain", FOR_LAPTOP, 0, "Software\\LaptopManager" },
     { "FnKeys", "FnKeys", "Makes the Fn keys work: volume, mute and screen brightness.",
       { { RES_FNKEYS, IN_DIR, "FNKEYS.EXE" }, { RES_FNHOOK, IN_DIR, "FNHOOK.DLL" },
         { RES_W98KEYS, IN_SYSTEM, "W98KEYS.VXD" } },
-      "FnKeys", 0, 1, 0, 0, "FnKeysMain", FOR_VAIO, 1, "Software\\FnKeys" },
+      "FnKeys", 0, 1, 0, 0, "FnKeysMain", FOR_LAPTOP, 1, "Software\\FnKeys" },
     { "ReadMe", "", "",
       { { RES_README, IN_DIR, "README.TXT" } },
-      0, 0, 0, "Read Me.lnk", "What VAIO Devices Setup installed and how to use it", 0, FOR_ALL, 0 },
+      0, 0, 0, "Read Me.lnk", "What WIN98PC Setup installed and how to use it", 0, FOR_ALL, 0 },
 };
 #define NAPPS ((int)(sizeof(apps) / sizeof(apps[0])))
 
 static int have_wifi_card(void);
 static int have_bt_radio(void);
-static int have_vaio(void);
 static int same_file(const char *a, const char *b);
 static const char *fix_name(const struct fix *f);
 
@@ -633,7 +632,7 @@ static const char *fix_name(const struct fix *f);
 static int app_offered(const struct app *a)
 {
     return a->needs == FOR_WIFI ? have_wifi_card() : a->needs == FOR_BT ? have_bt_radio() :
-           a->needs == FOR_VAIO ? have_vaio() : 1;
+           a->needs == FOR_LAPTOP ? machine_of(&scan)->laptop_tools : 1;
 }
 
 /* where file f of a program goes */
@@ -649,7 +648,7 @@ static void app_path(const struct app *a, int f, char *out)
 
 /* ------------------------------------------------- the records */
 
-/* HKLM\Software\VAIO98\Components\<id>, written when a program is installed:
+/* HKLM\Software\WIN98PC\Components\<id>, written when a program is installed:
  *   Version    the Setup version that installed it
  *   Files      every file, full paths, separated by ";"
  *   Run        its "starts with Windows" value (RunRoot: HKLM or HKCU)
@@ -940,7 +939,7 @@ static int same_file(const char *a, const char *b)
     return !lstrcmpiA(sa, sb);
 }
 
-#define UNINST_TEMP "VAIOUNIN.EXE"  /* Setup's copy in TEMP while it removes its own folder */
+#define UNINST_TEMP "W98PCUNI.EXE"  /* Setup's copy in TEMP while it removes its own folder */
 
 static int do_uninstall(HWND owner)
 {
@@ -988,7 +987,7 @@ static int do_uninstall(HWND owner)
     }
     if (drivers) {
         /* the programs' settings, and the keys around them */
-        static const char *const more[] = { "Software\\BtTray", "Software\\VAIO98" };
+        static const char *const more[] = { "Software\\BtTray", "Software\\WIN98PC" };
         for (i = 0; i < NAPPS; i++)
             if (apps[i].settings)
                 reg_delete_tree(HKEY_CURRENT_USER, apps[i].settings);
@@ -1169,19 +1168,6 @@ static int have_wifi_card(void)
     return 0;
 }
 
-/* the VAIO VPCW11: its devices carry subsystem 9064:104D. FnKeys' driver
- * writes to that laptop's embedded controller and backlight register, and
- * Laptop Manager reads its battery through it: on another laptop those
- * addresses mean something else. */
-static int have_vaio(void)
-{
-    int i;
-    for (i = 0; i < scan.count; i++)
-        if (has_text_ci(scan.devs[i].key, "SUBSYS_9064104D"))
-            return 1;
-    return 0;
-}
-
 static int have_bt_radio(void)
 {
     int i;
@@ -1334,8 +1320,16 @@ static void show_page(int p)
             wsprintfA(v, "Version %s is installed. Setup updates it to version " VERSION ".", prev_version);
         heading("Welcome");
         add("STATIC", v, SS_LEFT, PX, 150, PW, 18, 0);
-        add("STATIC", "Setup installs the drivers and programs this VAIO needs under Windows 98.",
-            SS_LEFT, PX, 46, PW, 40, 0);
+        {   /* the computer Setup found: what it offers follows from it and its devices */
+            char w[200];
+            const struct machine *mc = machine_of(&scan);
+            if (mc->id == MACHINE_OTHER)
+                lstrcpyA(w, "Setup installs the drivers and programs this computer's devices need under Windows 98.");
+            else
+                wsprintfA(w, "This is a %s. Setup installs the drivers and programs it needs under Windows 98.",
+                          mc->name);
+            add("STATIC", w, SS_LEFT, PX, 46, PW, 40, 0);
+        }
         add("STATIC", "Close other programs, then click Next.", SS_LEFT, PX, 96, PW, 48, 0);
         if (prev_version[0] || have_records()) {
             add("STATIC", "To take it off this computer instead:", SS_LEFT, PX, 190, 200, 18, 0);
@@ -1513,18 +1507,18 @@ static void wizard(int show)
     wc.hCursor = LoadCursorA(0, (LPCSTR)IDC_ARROW);
     wc.hIcon = LoadIconA(hinst, MAKEINTRESOURCEA(RES_ICON));
     wc.lpfnWndProc = backdrop_proc;
-    wc.lpszClassName = "VaioSetupBackdrop";
+    wc.lpszClassName = "Win98PcSetupBackdrop";
     RegisterClassExA(&wc);
     wc.lpfnWndProc = wiz_proc;
     wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
-    wc.lpszClassName = "VaioSetupWizard";
+    wc.lpszClassName = "Win98PcSetupWizard";
     RegisterClassExA(&wc);
 
-    backdrop = CreateWindowExA(0, "VaioSetupBackdrop", APP_TITLE, WS_POPUP | WS_VISIBLE,
+    backdrop = CreateWindowExA(0, "Win98PcSetupBackdrop", APP_TITLE, WS_POPUP | WS_VISIBLE,
                                0, 0, sw, sh, 0, 0, hinst, 0);
     r.left = 0; r.top = 0; r.right = WIZ_W; r.bottom = WIZ_H;
     AdjustWindowRect(&r, WS_POPUP | WS_CAPTION | WS_SYSMENU, FALSE);
-    wiz = CreateWindowExA(WS_EX_DLGMODALFRAME, "VaioSetupWizard", APP_TITLE " Wizard", WS_POPUP | WS_CAPTION | WS_SYSMENU,
+    wiz = CreateWindowExA(WS_EX_DLGMODALFRAME, "Win98PcSetupWizard", APP_TITLE " Wizard", WS_POPUP | WS_CAPTION | WS_SYSMENU,
                           (sw - (r.right - r.left)) / 2, wiz_y(sh, r.bottom - r.top),
                           r.right - r.left, r.bottom - r.top, backdrop, 0, hinst, 0);
 
@@ -1582,7 +1576,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
     }
     if (src_missing()) {
         char t[400];
-        wsprintfA(t, "Setup cannot find %s.\r\n\r\nKeep VAIOSETUP.EXE together with the Programs and Drivers "
+        wsprintfA(t, "Setup cannot find %s.\r\n\r\nKeep SETUP.EXE together with the Programs and Drivers "
                      "folders and README.TXT it came with, and run it from there.", src_missing());
         MessageBoxA(0, t, APP_TITLE, MB_ICONERROR);
         return 1;

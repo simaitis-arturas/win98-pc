@@ -1,4 +1,4 @@
-/* setup.h - what the parts of VAIOSETUP.EXE share: vaiosetup.c (the wizard
+/* setup.h - what the parts of SETUP.EXE share: setup.c (the wizard
  * and the programs), wifi.c (the Wi-Fi card's IRQ) and bt.c (Bluetooth driver). */
 #ifndef SETUP_H
 #define SETUP_H
@@ -26,7 +26,7 @@
 
 extern int need_reboot;             /* something only takes effect after a restart */
 
-/* small helpers (vaiosetup.c) */
+/* small helpers (setup.c) */
 void cat(char *dst, const char *s);
 void addreport(const char *fmt, const char *a, const char *b);     /* a line for Setup Complete */
 int has_text_ci(const char *hay, const char *needle);
@@ -37,7 +37,7 @@ int reg_get(HKEY root, const char *key, const char *name, char *out, DWORD size)
 void reg_set(HKEY root, const char *key, const char *name, const char *val);
 void reg_delete_tree(HKEY root, const char *key);
 void wininit_add(const char *dest, const char *src);    /* rename / delete at the next restart */
-void default_folder(char *out);                         /* C:\Program Files\VAIO98 */
+void default_folder(char *out);                         /* C:\Program Files\WIN98PC */
 
 /* files */
 const BYTE *payload(int id, DWORD *size);

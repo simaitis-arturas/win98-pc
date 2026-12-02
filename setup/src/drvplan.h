@@ -35,7 +35,7 @@ struct fix {
 /* the provider Device Manager shows for our own drivers (the INFs say the
  * same). The two network drivers come from the win98-net repository and say
  * "NET98" in their INFs: they keep that. */
-#define PROVIDER "VAIO98 (unofficial)"
+#define PROVIDER "WIN98PC (unofficial)"
 #define PROVIDER_NET "NET98"
 
 /* The two network adapters, each with win98-net's open driver. */
@@ -90,6 +90,20 @@ const char *fix_null_name(const char *ids);     /* ids as from dev_bus_ids, or 0
 int fix_second_head(const char *ids);
 /* the drive letter a card reader's disk should have ('M', 'S'), or 0 */
 char fix_reader_letter(const struct dev *d);
+
+/* Which computer this is, by the PCI subsystem id its own devices carry.
+ * Drivers are chosen by the devices found, on any computer; the machine
+ * decides only what belongs to one model: its LCD panel, its touchpad's
+ * name, and the programs that hold a laptop's own numbers (FnKeys and Laptop
+ * Manager: embedded controller, backlight, battery). */
+enum { MACHINE_OTHER, MACHINE_VAIO_VPCW11, MACHINE_SAMSUNG_N450 };
+struct machine {
+    int id;
+    const char *subsys;         /* in its devices' keys: "SUBSYS_9064104D" */
+    const char *name;           /* "Sony VAIO VPCW11S1E" */
+    int laptop_tools;           /* FnKeys and Laptop Manager know this model */
+};
+const struct machine *machine_of(const struct scan_result *r);  /* never 0 */
 
 int plan_fixes(const struct scan_result *r, struct fix *out, int max);
 

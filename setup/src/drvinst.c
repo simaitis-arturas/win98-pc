@@ -666,7 +666,7 @@ static int fix_webcam(const struct dev *d, const struct scan_result *r, char *re
     if (!put_file(RES_W98CAM_SYS, dir, "W98CAM.SYS") && GetFileAttributesA(dir) == 0xFFFFFFFFu) {
         lstrcpyA(result, "W98CAM.SYS could not be copied to SYSTEM32\\DRIVERS");
         return 0;
-    }   /* in use: VAIOSETUP already swapped it in for the next start (WININIT.INI) */
+    }   /* in use: SETUP already swapped it in for the next start (WININIT.INI) */
     if (!put_inf(RES_W98CAM_INF, "W98CAM.INF")) {
         lstrcpyA(result, "W98CAM.INF could not be written to INF\\OTHER");
         return 0;
@@ -1330,7 +1330,7 @@ void fixes_end(void)
 
 /* ------------------------------------------------------------ the records */
 
-/* HKLM\Software\VAIO98\Drivers\<id>, written when a driver is installed:
+/* HKLM\Software\WIN98PC\Drivers\<id>, written when a driver is installed:
  *   Version    the Setup version that installed it
  *   Files      its files, full paths, separated by ";"
  *   Sys, Inf   the names its devices are found by (a device uses the driver
@@ -1340,7 +1340,7 @@ void fixes_end(void)
  * drivers_uninstall() undoes an install from its record alone, so a later
  * Setup removes what an earlier one installed without knowing that version;
  * driver_record() deletes the files a new record no longer lists. */
-#define REG_DRV "Software\\VAIO98\\Drivers"
+#define REG_DRV "Software\\WIN98PC\\Drivers"
 
 static const struct drvdef {
     const char *id;                 /* the record's key name: never change it */
@@ -1585,9 +1585,7 @@ void drivers_adopt(const struct scan_result *r, const char *version)
         if (!key_exists(key) && find_devices(defs[i].inf, defs[i].sys, keys, 1))
             driver_record(defs[i].id, version, 0);
     }
-    for (i = 0; i < r->count; i++)
-        if (has_ci(r->devs[i].key, "SUBSYS_9064104D"))
-            vaio = 1;
+    vaio = machine_of(r)->id == MACHINE_VAIO_VPCW11;
     for (i = 0; i < r->count; i++) {
         const struct dev *d = &r->devs[i];
         const char *id = vaio && !lstrcmpiA(d->cls, "Mouse") && !lstrcmpA(d->desc, "PS/2 Touchpad") ? "Touchpad"

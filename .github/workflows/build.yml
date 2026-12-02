@@ -35,7 +35,7 @@ jobs:
           (cd release && sha256sum -c "$RUNNER_TEMP/first.txt")
       - uses: actions/upload-artifact@v7
         with:
-          name: vaio98-${{ github.sha }}
+          name: win98pc-${{ github.sha }}
           path: release/
           retention-days: 14
           if-no-files-found: error
