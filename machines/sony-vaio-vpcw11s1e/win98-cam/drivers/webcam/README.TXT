@@ -18,7 +18,7 @@ see "Chicony USB 2.0 Camera" directly. Picture sizes: 320x240, 176x144,
 YUY2.
 
 INSTALLING
-    VAIOSETUP.EXE installs it by itself (and Windows' video capture support
+    SETUP.EXE installs it by itself (and Windows' video capture support
     when it is missing; Windows may ask for its CD for that), then restart.
 
     By hand instead, with Windows' own installer:

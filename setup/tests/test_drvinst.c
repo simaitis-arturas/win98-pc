@@ -30,12 +30,12 @@ static const char *scene = "";
 #define ETH_DEV "PCI\\" ETH_ID "\\BUS_03&DEV_00&FUNC_00"
 #define SYS "C:\\WINDOWS\\SYSTEM\\"
 #define OTHER "C:\\WINDOWS\\INF\\OTHER\\"
-#define REC "Software\\VAIO98\\Drivers\\"
+#define REC "Software\\WIN98PC\\Drivers\\"
 
-/* ------------------------------------------------------------ what VAIOSETUP.EXE gives drvinst.c */
+/* ------------------------------------------------------------ what SETUP.EXE gives drvinst.c */
 
-/* The functions of vaiosetup.c that drvinst.c and wifi.c call, written again
- * here to the same contract (vaiosetup.c is the wizard and does not build
+/* The functions of setup.c that drvinst.c and wifi.c call, written again
+ * here to the same contract (setup.c is the wizard and does not build
  * for the host): the release's files, a file put in place now or at the
  * restart, a file deleted now or at the restart (WININIT.INI). */
 int need_reboot;
@@ -307,7 +307,7 @@ static void computer(const char *name, int wifi, int eth, int dialup)
     file(OTHER, "W98BT.INF", "[Version]\r\n; another driver of ours\r\n");
     file(OTHER, "NVIDIA nv4.inf", "[Version]\r\n; somebody's display driver\r\n");
     file("C:\\", "AUTOEXEC.BAT", "@ECHO OFF\r\nC:\\WINDOWS\\NET START\r\nSET X=1\r\n");
-    fake_reg_set("Software\\VAIO98", "Version", "0.9");
+    fake_reg_set("Software\\WIN98PC", "Version", "0.9");
     fake_reg_set("Enum\\Root\\*PNP0C01\\0000", "DeviceDesc", "System board");
 }
 
@@ -347,7 +347,7 @@ static void scan_devices(void)
     }
 }
 
-/* One run of Setup, as WinMain and run_install of vaiosetup.c go through
+/* One run of Setup, as WinMain and run_install of setup.c go through
  * drvinst.c: the INFs refreshed, the scan, records for drivers found in use,
  * the plan; then every network driver the list would have ticked (which
  * rows are ticked is detect_installed's rule, repeated here; only[] limits
@@ -363,7 +363,7 @@ static int setup_runs(int only, int again)
     int n, i, done = 0;
     fixes_refresh_files();
     scan_devices();
-    strcpy(prev, fake_reg_get("Software\\VAIO98", "Version"));
+    strcpy(prev, fake_reg_get("Software\\WIN98PC", "Version"));
     drivers_adopt(&scan, prev[0] ? prev : "pre-1.0");
     n = plan_fixes(&scan, f, FIX_MAX);
     results[0][0] = results[1][0] = 0;
@@ -382,7 +382,7 @@ static int setup_runs(int only, int again)
     if (done)
         fixes_end();
     drivers_details();
-    fake_reg_set("Software\\VAIO98", "Version", VERSION);
+    fake_reg_set("Software\\WIN98PC", "Version", VERSION);
     return done;
 }
 
@@ -725,7 +725,7 @@ static void test_kept(int locked)
     /* installed by hand on a computer Setup never ran on: no record, so the
      * driver is adopted, and offered and installed as an update */
     computer("open by hand, no record", OPEN_HAND, OPEN_HAND, 1);
-    RegDeleteKeyA(HKEY_LOCAL_MACHINE, "Software\\VAIO98");
+    RegDeleteKeyA(HKEY_LOCAL_MACHINE, "Software\\WIN98PC");
     fixes_refresh_files();
     scan_devices();
     drivers_adopt(&scan, "pre-1.0");
@@ -772,7 +772,7 @@ static void test_details(void)
     fake_file_lock(SYS "W98ATH.NEW", 1);
     fake_reg_dump("", before, sizeof(before));
     CHECK(setup_runs(FX_WIFI, 0) == 0 && strstr(results[0], "could not be copied"));
-    fake_reg_set("Software\\VAIO98", "Version", "0.9");
+    fake_reg_set("Software\\WIN98PC", "Version", "0.9");
     fake_reg_dump("", after, sizeof(after));
     CHECK(!strcmp(before, after) && has(SYS, cards[0].foreign_sys) && has(OTHER, cards[0].foreign_inf));
 
@@ -905,7 +905,7 @@ static void test_uninstall(const char *name, int wifi, int eth, int upgrade_firs
         CHECK(!has(OTHER, c->inf) && !has(OTHER, hd));
         CHECK(only_our_inf_names(c) || st == FOREIGN);
     }
-    CHECK(!fake_reg_has("Software\\VAIO98\\Drivers"));
+    CHECK(!fake_reg_has("Software\\WIN98PC\\Drivers"));
     check_index_dropped();
     check_bystanders();
     dump_dialup(dial1);

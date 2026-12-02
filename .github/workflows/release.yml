@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: vaio98-${{ github.sha }}
+          name: win98pc-${{ github.sha }}
           path: release
       - name: Tag and publish
         env:
@@ -71,4 +71,4 @@ jobs:
           v=$(cat VERSION)
           gh release create "v$v" release/*.zip release/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "VAIO98 $v" --generate-notes
+            --title "WIN98PC $v" --generate-notes

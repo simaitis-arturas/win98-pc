@@ -1,7 +1,7 @@
 Built from https://github.com/simaitis-arturas/win98-cam.git
-Commit: 0776671f3695a78bfbe84d71d526499ab2423918
-Date: 2026-12-01
-Subject: Initial commit
+Commit: 7123ff634f7f5b8392cdc727017d3366996c4d0f
+Date: 2026-12-03
+Subject: Name the package WIN98PC, not VAIO98
 
 with its build.sh. The same commit builds these files byte for byte;
 ./update.sh --check win98-cam compares them.

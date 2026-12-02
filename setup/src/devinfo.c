@@ -167,20 +167,20 @@ const char *dev_vendor_name(const char *full_key)
     return 0;
 }
 
-/* hardware of the Sony VAIO VPCW11S1E and what is known about it */
+/* hardware of the Sony VAIO VPCW11S1E, and of a Samsung Atom N450 netbook, and what is known about it */
 static const struct { const char *ids; const char *known; const char *advice; } vaio[] = {
     { "PCI 168C:002B", "Atheros AR9285 Wi-Fi",
-      "VAIOSETUP.EXE installs its driver (W98ATH.SYS) and Network Tray." },
+      "WIN98PC Setup installs its driver (W98ATH.SYS) and Network Tray." },
     { "PCI 1969:1062", "Atheros AR8132 Fast Ethernet (wired network)",
-      "VAIOSETUP.EXE installs its Windows 98 driver (W98ALC.SYS)." },
+      "WIN98PC Setup installs its Windows 98 driver (W98ALC.SYS)." },
     { "PCI 8086:27D8", "Intel High Definition Audio (sound)",
       "Windows 98 has no HD Audio support; it needs a third-party WDM HD Audio driver." },
     { "PCI 1180:0822", "Ricoh SD card reader",
-      "VAIOSETUP.EXE installs (or repairs) the RICOHSD.MPD driver." },
+      "WIN98PC Setup installs (or repairs) the RICOHSD.MPD driver." },
     { "PCI 1180:0592", "Ricoh Memory Stick reader",
-      "VAIOSETUP.EXE installs the RICOHMS.MPD driver (Memory Stick / MS Duo, read only)." },
+      "WIN98PC Setup installs the RICOHMS.MPD driver (Memory Stick / MS Duo, read only)." },
     { "PCI 8086:27DA", "Intel ICH7 SMBus controller",
-      "Nothing needs a driver for it: VAIOSETUP.EXE gives it its name (SYSNUL98.INF)." },
+      "Nothing needs a driver for it: WIN98PC Setup gives it its name (SYSNUL98.INF)." },
     { "PCI 8086:27AE", "Intel GMA 950 graphics",
       "Intel made no Windows 98 driver; a universal VESA driver (such as VBE9x) gives full resolution." },
     { "PCI 8086:27A6", "Intel GMA 950 graphics (second head)",
@@ -193,9 +193,26 @@ static const struct { const char *ids; const char *known; const char *advice; } 
     { "PCI 8086:27CB", "Intel ICH7 USB 1.1 controller (UHCI)", 0 },
     { "PCI 8086:27B9", "Intel ICH7-M LPC bridge", 0 },
     { "USB 044E:3017", "Alps Bluetooth module (Broadcom BCM2046)",
-      "VAIOSETUP.EXE installs its driver (W98BT.SYS) and BtTray." },
+      "WIN98PC Setup installs its driver (W98BT.SYS) and BtTray." },
     { "USB 04F2:B172", "Chicony USB webcam",
-      "VAIOSETUP.EXE installs its driver (W98CAM.SYS, \"Chicony USB 2.0 Camera\") and the Camera program." },
+      "WIN98PC Setup installs its driver (W98CAM.SYS, \"Chicony USB 2.0 Camera\") and the Camera program." },
+    /* a Samsung Atom N450 netbook (subsystem C072:144D): what it has that the VAIO does not */
+    { "PCI 8086:A011", "Intel GMA 3150 graphics",
+      "Intel made no Windows 98 driver; WIN98PC Setup installs Velocity9x for it." },
+    { "PCI 8086:A012", "Intel GMA 3150 graphics (second head)",
+      "Not used by Windows 98 and needs no driver: WIN98PC Setup gives it its name (SYSNUL98.INF)." },
+    { "PCI 14E4:1615", "Broadcom Crystal HD video decoder",
+      "Nothing on Windows 98 can use it, and there is no driver: WIN98PC Setup gives it its name (SYSNUL98.INF)." },
+    { "PCI 11AB:4354", "Marvell Yukon 88E8040 Fast Ethernet (wired network)",
+      "There is no open Windows 98 driver for it yet." },
+    { "PCI 8086:A010", "Intel Atom N4xx host bridge", 0 },
+    { "PCI 8086:27BC", "Intel NM10 LPC bridge", 0 },
+    { "PCI 8086:27C1", "Intel ICH7 SATA controller (AHCI)", 0 },
+    { "USB 0A5C:219B", "Broadcom Bluetooth 2.1 module",
+      "WIN98PC Setup installs its driver (W98BT.SYS) and BtTray. The driver runs the whole device: on one "
+      "of the interfaces Windows splits it into, it cannot start." },
+    { "USB 0AC8:C33F", "Samsung WebCam SCB-0340N",
+      "WIN98PC Setup installs its driver (W98CAM.SYS, \"USB Video Camera\") and the Camera program." },
 };
 
 /* hardware this VAIO does not have: entries left from another computer */
@@ -339,7 +356,7 @@ void dev_classify(struct dev *d)
     if (d->driver[0] && !d->has_driver_key) {
         d->verdict = V_PROBLEM;
         set_reason(d, "its driver entry is missing from the registry");
-        d->advice = "Run VAIOSETUP.EXE again: it puts the entry back if an earlier registry backup has it.";
+        d->advice = "Run WIN98PC Setup again: it puts the entry back if an earlier registry backup has it.";
         return;
     }
     if (d->missing[0]) {

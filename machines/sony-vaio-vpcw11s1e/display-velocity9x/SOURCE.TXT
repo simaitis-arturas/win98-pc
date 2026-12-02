@@ -2,7 +2,7 @@ VELOCITY9X - LICENCE AND SOURCE
 
 The files in this folder are Velocity9x 1.2.0 (build edec4f10), the Intel
 GMA package: a Windows 98 SE display driver by Michael Dale. They are not
-part of VAIO98's own work and are included unchanged, as released in
+part of WIN98PC's own work and are included unchanged, as released in
 velocity9x-1.2.0-intel-gma.zip.
 
 Velocity9x is free software under the GNU General Public License,
@@ -14,6 +14,6 @@ The complete source of this exact version:
     https://github.com/michaeldale/velocity9x/tree/v1.2.0
     (tag v1.2.0, commit 905b6145facacab6a6b8847ab25b79495b7a13bc)
 
-VAIO98 Setup copies these files to WINDOWS\SYSTEM itself and gives Windows
+WIN98PC Setup copies these files to WINDOWS\SYSTEM itself and gives Windows
 the INF without its CopyFiles lines; nothing else about the driver is
 changed.

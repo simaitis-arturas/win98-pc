@@ -7,8 +7,12 @@
 ;   PCI\VEN_8086&DEV_27A6  Intel GMA 950 secondary display function
 ;       The chip's second PCI function. Windows 98 gives it the Standard VGA
 ;       driver and treats it as a second screen; it needs no driver at all.
+;   PCI\VEN_8086&DEV_A012  Intel GMA 3150 secondary display function
+;       The same, on Atom N4xx (Pineview) netbooks.
+;   PCI\VEN_14E4&DEV_1615  Broadcom Crystal HD video decoder
+;       Nothing on Windows 98 can use it; named so it is not an unknown device.
 ;
-; VAIO System Setup (VAIOSETUP.EXE) installs these by itself.
+; WIN98PC Setup (SETUP.EXE) installs these by itself.
 ;
 ; Install from Device Manager: select the device, Properties, Reinstall
 ; Driver, "Display a list of all the drivers...", Have Disk, point at this
@@ -25,10 +29,15 @@ DriverVer=12/01/2026,1.0.0.0
 
 [Manufacturer]
 %Intel%=Intel
+%Broadcom%=Broadcom
 
 [Intel]
 %ICH7SMB.DeviceDesc%=NO_DRV, PCI\VEN_8086&DEV_27DA
 %GMA950B.DeviceDesc%=NO_DRV, PCI\VEN_8086&DEV_27A6
+%GMA3150B.DeviceDesc%=NO_DRV, PCI\VEN_8086&DEV_A012
+
+[Broadcom]
+%CRYSTALHD.DeviceDesc%=NO_DRV, PCI\VEN_14E4&DEV_1615
 
 ; No driver: nothing to copy, no DevLoader. The registry value only keeps the
 ; section from being empty.
@@ -39,7 +48,10 @@ AddReg=NO_DRV.AddReg
 HKR,,NoDriver,,"1"
 
 [Strings]
-Provider="VAIO98 (unofficial)"
+Provider="WIN98PC (unofficial)"
 Intel="Intel"
 ICH7SMB.DeviceDesc="Intel(R) 82801G (ICH7 Family) SMBus Controller - 27DA"
 GMA950B.DeviceDesc="Intel(R) GMA 950 secondary display function"
+GMA3150B.DeviceDesc="Intel(R) GMA 3150 secondary display function"
+Broadcom="Broadcom"
+CRYSTALHD.DeviceDesc="Broadcom Crystal HD Video Decoder (no Windows 98 driver)"

@@ -1,7 +1,7 @@
 Built from https://github.com/simaitis-arturas/win98-laptop.git
-Commit: bc1ec96e7826ca37c8ed4674f4a0c74061b35c53
-Date: 2026-12-01
-Subject: Initial commit
+Commit: e297ad1a584de1cc6fef5eb2c268d9c7d40b13f2
+Date: 2026-12-03
+Subject: Name the package WIN98PC, not VAIO98
 
 with its build.sh. The same commit builds these files byte for byte;
 ./update.sh --check win98-laptop compares them.

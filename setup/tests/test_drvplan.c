@@ -410,6 +410,12 @@ int main(int argc, char **argv)
     r.orphan_count = 3;
 
     n = plan_fixes(&r, f, FIX_MAX);
+    CHECK(machine_of(&r)->id == MACHINE_VAIO_VPCW11 && machine_of(&r)->laptop_tools);
+    {   /* a computer Setup does not know: drivers by its devices, nothing of one model's */
+        struct scan_result none;
+        memset(&none, 0, sizeof(none));
+        CHECK(machine_of(&none)->id == MACHINE_OTHER && !machine_of(&none)->laptop_tools);
+    }
 
     /* drivers, and proper names for the devices that need none; no removals or repairs */
     k = find(f, n, FX_NAME_ONLY, "SMBus");
@@ -437,7 +443,7 @@ int main(int argc, char **argv)
     CHECK(k >= 0 && f[k].want && f[k].dev == 8);
     CHECK(n == 8);
 
-    {   /* the first VAIOSETUP's SD install (PortDriver, Code 10): repaired; a failing right one: updated */
+    {   /* the first SETUP's SD install (PortDriver, Code 10): repaired; a failing right one: updated */
         struct dev sd[2];
         struct scan_result r2;
         memset(sd, 0, sizeof(sd));
@@ -757,6 +763,63 @@ int main(int argc, char **argv)
         CHECK(!usb_revision("USB\\VID_044E&PID_3017", v) && !v[0]);
         CHECK(!usb_revision("PCI\\VEN_168C&DEV_002B&SUBSYS_9064104D&REV_01", v));
         CHECK(!usb_revision("USB\\VID_044E&PID_3017&REV_02", v));
+    }
+
+    {   /* a Samsung netbook (Atom N450 / GMA 3150, subsystem C072:144D), as DevScan
+         * reported it: the drivers that are not the VAIO's alone, and nothing of
+         * the VAIO's own (its panel, its touchpad's name) */
+        struct dev sm[12];
+        struct scan_result rs;
+        int m = 0, c;
+        memset(sm, 0, sizeof(sm));
+        #define SM(k, de, cl, dd, pr) do { sm[m].present = 1; strcpy(sm[m].key, k); strcpy(sm[m].desc, de); \
+            strcpy(sm[m].cls, cl); strcpy(sm[m].drv_desc, dd); \
+            if ((dd)[0]) { strcpy(sm[m].driver, "X\\0000"); sm[m].has_driver_key = 1; } \
+            sm[m].problem = pr; m++; } while (0)
+        SM("PCI\\VEN_8086&DEV_A011&SUBSYS_C072144D&REV_00\\BUS_00&DEV_02&FUNC_00", "Standard PCI Graphics Adapter (VGA)",
+           "Display", "Standard PCI Graphics Adapter (VGA)", 0);
+        SM("PCI\\VEN_8086&DEV_A012&SUBSYS_C072144D&REV_00\\BUS_00&DEV_02&FUNC_01", "Standard PCI Graphics Adapter",
+           "Display", "Standard PCI Graphics Adapter", 0);
+        SM("MONITOR\\DEFAULT_MONITOR\\PCI_VEN_8086&DEV_A012&SUBSYS_C072144D&REV_00_BUS_00&DEV_02&FUNC_01",
+           "Default Monitor", "Monitor", "Default Monitor", 0);
+        SM("MONITOR\\DEFAULT_MONITOR\\0001", "Default Monitor", "Monitor", "Default Monitor", 0);
+        SM("PCI\\VEN_8086&DEV_27D8&SUBSYS_C072144D&REV_02\\BUS_00&DEV_1B&FUNC_00", "PCI Card", "", "", 28);
+        SM("PCI\\VEN_14E4&DEV_1615&SUBSYS_161514E4&REV_00\\00E100", "PCI Multimedia Device", "", "", 28);
+        SM("PCI\\VEN_168C&DEV_002B&SUBSYS_E025105B&REV_01\\00E000", "PCI Network Controller", "", "", 28);
+        SM("PCI\\VEN_8086&DEV_27DA&SUBSYS_C072144D&REV_02\\BUS_00&DEV_1F&FUNC_03", "PCI System Management Bus", "", "", 28);
+        SM("USB\\VID_0AC8&PID_C33F\\8USB&ROOT_HUB20", "WebCam SCB-0340N", "", "", 28);
+        strcpy(sm[m - 1].compat, "USB\\CLASS_0E&SUBCLASS_01&PROT_00,USB\\CLASS_0E&SUBCLASS_01,USB\\CLASS_0E");
+        SM("USB\\VID_0A5C&PID_219B&MI_00\\0000USB", "Broadcom Bluetooth 2.1 Device", "", "", 28);
+        strcpy(sm[m - 1].compat, "USB\\CLASS_E0&SUBCLASS_01&PROT_01,USB\\CLASS_E0&SUBCLASS_01,USB\\CLASS_E0");
+        SM("USB\\VID_0A5C&PID_219B&MI_01\\0001USB", "Broadcom Bluetooth 2.1 Device", "", "", 28);
+        strcpy(sm[m - 1].compat, "USB\\CLASS_E0&SUBCLASS_01&PROT_01,USB\\CLASS_E0&SUBCLASS_01,USB\\CLASS_E0");
+        SM("ROOT\\*PNP0F13\\0000", "Standard PS/2 Port Mouse", "Mouse", "Standard PS/2 Port Mouse", 0);
+        #undef SM
+        for (c = 0; c < m; c++)
+            dev_classify(&sm[c]);
+        memset(&rs, 0, sizeof(rs));
+        rs.devs = sm;
+        rs.count = m;
+        /* the machine, by its devices' subsystem id: no FnKeys or Laptop Manager for it yet */
+        CHECK(machine_of(&rs)->id == MACHINE_SAMSUNG_N450 && !machine_of(&rs)->laptop_tools);
+        CHECK(strstr(machine_of(&rs)->name, "Samsung") != 0);
+        n = plan_fixes(&rs, f, FIX_MAX);
+        k = find(f, n, FX_DISPLAY, "Velocity9x");
+        CHECK(k >= 0 && f[k].dev == 0 && f[k].want && strstr(f[k].detail, "GMA 3150"));
+        k = find(f, n, FX_NAME_ONLY, "GMA 3150 secondary display");
+        CHECK(k >= 0 && f[k].dev == 1 && strstr(f[k].detail, "monitor entry is removed"));
+        CHECK(find(f, n, FX_AUDIO, "WDMHDA") >= 0);
+        CHECK(find(f, n, FX_NAME_ONLY, "Crystal HD") >= 0);
+        CHECK(find(f, n, FX_NAME_ONLY, "SMBus") >= 0);
+        k = find(f, n, FX_WIFI, "");
+        CHECK(k >= 0 && f[k].dev == 6 && f[k].want);
+        k = find(f, n, FX_WEBCAM, "USB Video Camera");
+        CHECK(k >= 0 && f[k].dev == 8);
+        k = find(f, n, FX_BT_SETUP, "");
+        CHECK(k >= 0 && f[k].dev == 9);         /* interface 0 of the composite radio */
+        CHECK(find(f, n, FX_PANEL, "") < 0);    /* not a 1366x768 VAIO panel */
+        CHECK(find(f, n, FX_TOUCHPAD, "") < 0);
+        CHECK(n == 8);
     }
 
     test_net_plan();

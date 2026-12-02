@@ -62,7 +62,41 @@ int usb_revision(const char *hwid, char *out)
 static const struct { const char *ids, *name; } null_devices[] = {
     { "PCI 8086:27DA", "Intel(R) 82801G (ICH7 Family) SMBus Controller - 27DA" },
     { "PCI 8086:27A6", "Intel(R) GMA 950 secondary display function" },
+    { "PCI 8086:A012", "Intel(R) GMA 3150 secondary display function" },
+    { "PCI 14E4:1615", "Broadcom Crystal HD Video Decoder (no Windows 98 driver)" },
 };
+
+/* the graphics chips Velocity9x is installed for, and each one's second PCI
+ * function (which needs no driver) */
+static const struct { const char *ids, *second, *name; } gma_chips[] = {
+    { "PCI 8086:27AE", "PCI 8086:27A6", "Intel GMA 950" },      /* 945GSE: the VAIO VPCW11 */
+    { "PCI 8086:A011", "PCI 8086:A012", "Intel GMA 3150" },     /* Pineview: Atom N4xx netbooks */
+};
+#define GMA_CHIPS ((int)(sizeof(gma_chips) / sizeof(gma_chips[0])))
+
+static const char *gma_name(const char *ids)
+{
+    int i;
+    for (i = 0; i < GMA_CHIPS; i++)
+        if (eq_ci(ids, gma_chips[i].ids))
+            return gma_chips[i].name;
+    return 0;
+}
+
+int fix_second_head(const char *ids)
+{
+    int i;
+    for (i = 0; i < GMA_CHIPS; i++)
+        if (eq_ci(ids, gma_chips[i].second))
+            return 1;
+    return 0;
+}
+
+/* a monitor entry (its key) that hangs on a second display function */
+static int on_second_head(const char *key)
+{
+    return has_ci(key, "DEV_27A6") || has_ci(key, "DEV_A012");
+}
 
 const char *fix_null_name(const char *ids)
 {
@@ -276,16 +310,31 @@ static int already_named(const struct dev *d)
     return eq_ci(d->cls, "System") && eq_ci(d->provider, PROVIDER);
 }
 
+static const struct machine machines[] = {
+    { MACHINE_VAIO_VPCW11, "SUBSYS_9064104D", "Sony VAIO VPCW11S1E", 1 },
+    /* Atom N450, GMA 3150, NM10. No machine file in win98-laptop yet */
+    { MACHINE_SAMSUNG_N450, "SUBSYS_C072144D", "Samsung netbook (Atom N450)", 0 },
+    { MACHINE_OTHER, "", "this computer", 0 },
+};
+
+const struct machine *machine_of(const struct scan_result *r)
+{
+    unsigned m;
+    int i;
+    for (m = 0; machines[m].id != MACHINE_OTHER; m++)
+        for (i = 0; i < r->count; i++)
+            if (has_ci(r->devs[i].key, machines[m].subsys))
+                return &machines[m];
+    return &machines[m];
+}
+
 int plan_fixes(const struct scan_result *r, struct fix *out, int max)
 {
     int i, n = 0;
     int bt = -1;                    /* the device the Bluetooth setup is for */
-    int vaio = 0;                   /* this is the VAIO VPCW11 (its devices carry subsystem 9064:104D) */
+    int vaio = machine_of(r)->id == MACHINE_VAIO_VPCW11;
     struct fix *f;
 
-    for (i = 0; i < r->count; i++)
-        if (has_ci(r->devs[i].key, "SUBSYS_9064104D"))
-            vaio = 1;
     for (i = 0; i < r->count; i++) {
         const struct dev *d = &r->devs[i];
         char ids[20];
@@ -363,7 +412,7 @@ int plan_fixes(const struct scan_result *r, struct fix *out, int max)
             if (!f)
                 break;
             FMT(f->title, "Name: %s", null_name);
-            if (eq_ci(ids, "PCI 8086:27A6"))
+            if (fix_second_head(ids))
                 FMT(f->detail, "The graphics chip's second display function now has the basic \"%s\" "
                     "driver, which makes Windows treat it as a second screen (with its own Default "
                     "Monitor). It needs no driver: it becomes a named system device, and its monitor "
@@ -425,17 +474,18 @@ int plan_fixes(const struct scan_result *r, struct fix *out, int max)
         }
         /* the screen: the VAIO's graphics chip whenever it does not run
          * Velocity9x (Windows' own choice is Standard VGA, 640x480 in 16 colours) */
-        if (d->present && eq_ci(ids, "PCI 8086:27AE")) {
+        if (d->present && gma_name(ids)) {
             if (!has_ci(d->desc, "Velocity9x") || d->verdict == V_NO_DRIVER || d->verdict == V_PROBLEM ||
                 d->verdict == V_MISSING_FILE || d->verdict == V_DISABLED) {
                 f = add(out, &n, max, FX_DISPLAY, i, 1);
                 if (!f)
                     break;
                 FMT(f->title, "Install the display driver (Velocity9x)");
-                FMT(f->detail, "Installs Velocity9x 1.2.0 for the Intel GMA 950: a display driver by Michael "
+                FMT(f->detail, "Installs Velocity9x 1.2.0 for the %s: a display driver by Michael "
                     "Dale (GPL 3) with DirectDraw, Direct3D and OpenGL. Windows sets it up at the restart and "
                     "starts in 640x480 with 256 colours; choose the resolution in Display Properties then. If "
-                    "no desktop appears, start in Safe Mode (F8) and see RECOVER.TXT in Drivers\\Display-Velocity9x.");
+                    "no desktop appears, start in Safe Mode (F8) and see RECOVER.TXT in Drivers\\Display-Velocity9x.",
+                    gma_name(ids));
             }
             continue;
         }
@@ -468,8 +518,9 @@ int plan_fixes(const struct scan_result *r, struct fix *out, int max)
                 "prompt only\" and delete C:\\WINDOWS\\SYSTEM\\IOSUBSYS\\RICOHSD.MPD (see README.TXT).");
             continue;
         }
-        if (eq_ci(d->cls, "Monitor") && has_ci(d->drv_desc, "Default Monitor") &&
-            !has_ci(d->key, "DEV_27A6")) {
+        /* the VAIO's panel only: another computer's screen is not 1366x768 */
+        if (vaio && eq_ci(d->cls, "Monitor") && has_ci(d->drv_desc, "Default Monitor") &&
+            !on_second_head(d->key)) {
             f = add(out, &n, max, FX_PANEL, i, 1);
             if (!f)
                 break;
@@ -498,14 +549,14 @@ int plan_fixes(const struct scan_result *r, struct fix *out, int max)
             kind = net_adapter_of(d)->kind;
         else if ((eq_ci(ids, "PCI 8086:27D8") || has_ci(d->compat, "CC_0403")) && has_ci(d->ntmp, "HDA.SYS"))
             kind = FX_AUDIO;
-        else if (eq_ci(ids, "PCI 8086:27AE") && has_ci(d->desc, "Velocity9x"))
+        else if (gma_name(ids) && has_ci(d->desc, "Velocity9x"))
             kind = FX_DISPLAY;
         else if (ids[0] && fix_null_name(ids) && already_named(d))
             kind = FX_NAME_ONLY;
         else if (vaio && eq_ci(d->cls, "Mouse") && eq_ci(d->desc, "PS/2 Touchpad"))
             kind = FX_TOUCHPAD;
         else if (eq_ci(d->cls, "Monitor") && has_ci(d->drv_desc, "Sony VAIO W LCD panel") &&
-                 !has_ci(d->key, "DEV_27A6"))
+                 !on_second_head(d->key))
             kind = FX_PANEL;
         else if (fix_reader_letter(d))
             kind = FX_DRIVE_LETTER;         /* without its letter it is planned above */

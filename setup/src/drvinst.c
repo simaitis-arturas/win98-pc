@@ -381,7 +381,7 @@ static int fix_name_only(const struct dev *d, char *result)
     }
 
     /* the second display function: its monitor goes with the display driver */
-    if (lstrcmpiA(ids, "PCI 8086:27A6") == 0) {
+    if (fix_second_head(ids)) {
         HKEY m, id;
         char dev[200], inst[200], mk[600], ik[600], dk[300];
         DWORD i, j;
@@ -392,12 +392,16 @@ static int fix_name_only(const struct dev *d, char *result)
                 if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, ik, 0, KEY_READ, &id) != ERROR_SUCCESS)
                     continue;
                 for (j = 0; RegEnumKeyA(id, j, inst, sizeof(inst)) == ERROR_SUCCESS;) {
+                    /* this function's own monitor: "...DEV_27A6..." for "PCI 8086:27A6" */
                     char *p = inst;
-                    int hit = 0;
-                    for (; *p; p++)
-                        if ((p[0] | 32) == 'd' && (p[1] | 32) == 'e' && (p[2] | 32) == 'v' && p[3] == '_' &&
-                            p[4] == '2' && p[5] == '7' && (p[6] | 32) == 'a' && p[7] == '6')
-                            hit = 1;
+                    int hit = 0, c;
+                    for (; *p && !hit; p++) {
+                        if (!((p[0] | 32) == 'd' && (p[1] | 32) == 'e' && (p[2] | 32) == 'v' && p[3] == '_'))
+                            continue;
+                        for (c = 0; c < 4 && p[4 + c] && (p[4 + c] | 32) == (ids[9 + c] | 32); c++)
+                            ;
+                        hit = c == 4;
+                    }
                     if (!hit) {
                         j++;
                         continue;
@@ -662,7 +666,7 @@ static int fix_webcam(const struct dev *d, const struct scan_result *r, char *re
     if (!put_file(RES_W98CAM_SYS, dir, "W98CAM.SYS") && GetFileAttributesA(dir) == 0xFFFFFFFFu) {
         lstrcpyA(result, "W98CAM.SYS could not be copied to SYSTEM32\\DRIVERS");
         return 0;
-    }   /* in use: VAIOSETUP already swapped it in for the next start (WININIT.INI) */
+    }   /* in use: SETUP already swapped it in for the next start (WININIT.INI) */
     if (!put_inf(RES_W98CAM_INF, "W98CAM.INF")) {
         lstrcpyA(result, "W98CAM.INF could not be written to INF\\OTHER");
         return 0;
@@ -1326,7 +1330,7 @@ void fixes_end(void)
 
 /* ------------------------------------------------------------ the records */
 
-/* HKLM\Software\VAIO98\Drivers\<id>, written when a driver is installed:
+/* HKLM\Software\WIN98PC\Drivers\<id>, written when a driver is installed:
  *   Version    the Setup version that installed it
  *   Files      its files, full paths, separated by ";"
  *   Sys, Inf   the names its devices are found by (a device uses the driver
@@ -1336,7 +1340,7 @@ void fixes_end(void)
  * drivers_uninstall() undoes an install from its record alone, so a later
  * Setup removes what an earlier one installed without knowing that version;
  * driver_record() deletes the files a new record no longer lists. */
-#define REG_DRV "Software\\VAIO98\\Drivers"
+#define REG_DRV "Software\\WIN98PC\\Drivers"
 
 static const struct drvdef {
     const char *id;                 /* the record's key name: never change it */
@@ -1581,9 +1585,7 @@ void drivers_adopt(const struct scan_result *r, const char *version)
         if (!key_exists(key) && find_devices(defs[i].inf, defs[i].sys, keys, 1))
             driver_record(defs[i].id, version, 0);
     }
-    for (i = 0; i < r->count; i++)
-        if (has_ci(r->devs[i].key, "SUBSYS_9064104D"))
-            vaio = 1;
+    vaio = machine_of(r)->id == MACHINE_VAIO_VPCW11;
     for (i = 0; i < r->count; i++) {
         const struct dev *d = &r->devs[i];
         const char *id = vaio && !lstrcmpiA(d->cls, "Mouse") && !lstrcmpA(d->desc, "PS/2 Touchpad") ? "Touchpad"

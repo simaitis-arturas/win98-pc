@@ -83,7 +83,7 @@ W98CAM.Files=10,System32\Drivers
 W98CAM.SYS=99
 
 [Strings]
-PROVIDER="VAIO98 (unofficial)"
+PROVIDER="WIN98PC (unofficial)"
 MFG="USB cameras"
 CLASSNAME="Imaging devices"
 DISK="Camera driver (the folder with W98CAM.INF)"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# The drivers and programs that VAIO98 takes, already built, from its sister
+# The drivers and programs that WIN98PC takes, already built, from its sister
 # repositories. Each is one driver set, machines/<model>/<repository>/,
 # grouped as on the stick:
 #
