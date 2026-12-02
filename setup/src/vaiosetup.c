@@ -570,7 +570,8 @@ static int rec_state(int recorded, const char *ver)
 }
 
 enum { IN_DIR, IN_SYSTEM };         /* a file's place: the programs' folder, Windows' SYSTEM folder */
-enum { FOR_ALL, FOR_WIFI, FOR_BT }; /* offered on every computer, or only with that hardware */
+enum { FOR_ALL, FOR_WIFI, FOR_BT,   /* offered on every computer, or only with that hardware */
+       FOR_VAIO };                  /* only on the VAIO VPCW11: it holds that laptop's own numbers */
 #define APP_FILES 3
 
 /* One program: its files, how it starts and its shortcut. To add a program,
@@ -611,11 +612,11 @@ static struct app apps[] = {
       "Processor speed (Auto, Eco, Performance), Fn Lock and a battery icon, next to the clock.",
       { { RES_LAPMGR, IN_DIR, "LAPMGR.EXE" }, { RES_W98CPU, IN_SYSTEM, "W98CPU.VXD" } },
       "LaptopManager", 0, 1, "Laptop Manager.lnk", "Processor speed and temperature in the tray; Fn Lock",
-      "LaptopManagerMain", FOR_ALL, 0, "Software\\LaptopManager" },
+      "LaptopManagerMain", FOR_VAIO, 0, "Software\\LaptopManager" },
     { "FnKeys", "FnKeys", "Makes the Fn keys work: volume, mute and screen brightness.",
       { { RES_FNKEYS, IN_DIR, "FNKEYS.EXE" }, { RES_FNHOOK, IN_DIR, "FNHOOK.DLL" },
         { RES_W98KEYS, IN_SYSTEM, "W98KEYS.VXD" } },
-      "FnKeys", 0, 1, 0, 0, "FnKeysMain", FOR_ALL, 1, "Software\\FnKeys" },
+      "FnKeys", 0, 1, 0, 0, "FnKeysMain", FOR_VAIO, 1, "Software\\FnKeys" },
     { "ReadMe", "", "",
       { { RES_README, IN_DIR, "README.TXT" } },
       0, 0, 0, "Read Me.lnk", "What VAIO Devices Setup installed and how to use it", 0, FOR_ALL, 0 },
@@ -624,13 +625,15 @@ static struct app apps[] = {
 
 static int have_wifi_card(void);
 static int have_bt_radio(void);
+static int have_vaio(void);
 static int same_file(const char *a, const char *b);
 static const char *fix_name(const struct fix *f);
 
 /* is this program for this computer? */
 static int app_offered(const struct app *a)
 {
-    return a->needs == FOR_WIFI ? have_wifi_card() : a->needs == FOR_BT ? have_bt_radio() : 1;
+    return a->needs == FOR_WIFI ? have_wifi_card() : a->needs == FOR_BT ? have_bt_radio() :
+           a->needs == FOR_VAIO ? have_vaio() : 1;
 }
 
 /* where file f of a program goes */
@@ -1163,6 +1166,19 @@ static int have_wifi_card(void)
         if (!lstrcmpiA(ids, "PCI 168C:002B") || !lstrcmpiA(ids, "PCI 168C:002A") || !lstrcmpiA(ids, "PCI 168C:001C"))
             return 1;
     }
+    return 0;
+}
+
+/* the VAIO VPCW11: its devices carry subsystem 9064:104D. FnKeys' driver
+ * writes to that laptop's embedded controller and backlight register, and
+ * Laptop Manager reads its battery through it: on another laptop those
+ * addresses mean something else. */
+static int have_vaio(void)
+{
+    int i;
+    for (i = 0; i < scan.count; i++)
+        if (has_text_ci(scan.devs[i].key, "SUBSYS_9064104D"))
+            return 1;
     return 0;
 }
 

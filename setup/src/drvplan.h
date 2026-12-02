@@ -85,6 +85,9 @@ int usb_revision(const char *hwid, char *out);
 
 /* the devices that need no driver: their proper names (as in SYSNUL98.INF) */
 const char *fix_null_name(const char *ids);     /* ids as from dev_bus_ids, or 0 */
+/* ids is a graphics chip's second PCI function (GMA 950, GMA 3150): named
+ * only, and the monitor entry Windows hung on it is removed */
+int fix_second_head(const char *ids);
 /* the drive letter a card reader's disk should have ('M', 'S'), or 0 */
 char fix_reader_letter(const struct dev *d);
 

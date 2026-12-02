@@ -381,7 +381,7 @@ static int fix_name_only(const struct dev *d, char *result)
     }
 
     /* the second display function: its monitor goes with the display driver */
-    if (lstrcmpiA(ids, "PCI 8086:27A6") == 0) {
+    if (fix_second_head(ids)) {
         HKEY m, id;
         char dev[200], inst[200], mk[600], ik[600], dk[300];
         DWORD i, j;
@@ -392,12 +392,16 @@ static int fix_name_only(const struct dev *d, char *result)
                 if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, ik, 0, KEY_READ, &id) != ERROR_SUCCESS)
                     continue;
                 for (j = 0; RegEnumKeyA(id, j, inst, sizeof(inst)) == ERROR_SUCCESS;) {
+                    /* this function's own monitor: "...DEV_27A6..." for "PCI 8086:27A6" */
                     char *p = inst;
-                    int hit = 0;
-                    for (; *p; p++)
-                        if ((p[0] | 32) == 'd' && (p[1] | 32) == 'e' && (p[2] | 32) == 'v' && p[3] == '_' &&
-                            p[4] == '2' && p[5] == '7' && (p[6] | 32) == 'a' && p[7] == '6')
-                            hit = 1;
+                    int hit = 0, c;
+                    for (; *p && !hit; p++) {
+                        if (!((p[0] | 32) == 'd' && (p[1] | 32) == 'e' && (p[2] | 32) == 'v' && p[3] == '_'))
+                            continue;
+                        for (c = 0; c < 4 && p[4 + c] && (p[4 + c] | 32) == (ids[9 + c] | 32); c++)
+                            ;
+                        hit = c == 4;
+                    }
                     if (!hit) {
                         j++;
                         continue;

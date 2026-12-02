@@ -8,6 +8,16 @@ Supported machines:
 - Sony VAIO VPCW11S1E netbook (Atom N280, Intel 945GSE / ICH7-M), package
   VAIO98, in `machines/sony-vaio-vpcw11s1e/`
 
+In progress, no package of its own yet:
+
+- Samsung Atom N450 netbook (Intel GMA 3150 / NM10, subsystem `144D:C072`).
+  The VAIO's Setup offers it the drivers that are not the VAIO's alone:
+  Wi-Fi, Bluetooth, camera, sound, Velocity9x for the GMA 3150 and names for
+  the devices that need no driver. It does not offer FnKeys, Laptop Manager
+  or the VAIO's LCD panel there. On the machine so far: the Wi-Fi driver
+  starts, and sound, camera and display drivers install; Bluetooth, the
+  wired network, the Fn keys and the battery are open.
+
 Unofficial: not made or supported by Sony, Atheros, Ricoh, Chicony or
 Microsoft.
 

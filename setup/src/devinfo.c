@@ -167,7 +167,7 @@ const char *dev_vendor_name(const char *full_key)
     return 0;
 }
 
-/* hardware of the Sony VAIO VPCW11S1E and what is known about it */
+/* hardware of the Sony VAIO VPCW11S1E, and of a Samsung Atom N450 netbook, and what is known about it */
 static const struct { const char *ids; const char *known; const char *advice; } vaio[] = {
     { "PCI 168C:002B", "Atheros AR9285 Wi-Fi",
       "VAIOSETUP.EXE installs its driver (W98ATH.SYS) and Network Tray." },
@@ -196,6 +196,23 @@ static const struct { const char *ids; const char *known; const char *advice; } 
       "VAIOSETUP.EXE installs its driver (W98BT.SYS) and BtTray." },
     { "USB 04F2:B172", "Chicony USB webcam",
       "VAIOSETUP.EXE installs its driver (W98CAM.SYS, \"Chicony USB 2.0 Camera\") and the Camera program." },
+    /* a Samsung Atom N450 netbook (subsystem C072:144D): what it has that the VAIO does not */
+    { "PCI 8086:A011", "Intel GMA 3150 graphics",
+      "Intel made no Windows 98 driver; VAIOSETUP.EXE installs Velocity9x for it." },
+    { "PCI 8086:A012", "Intel GMA 3150 graphics (second head)",
+      "Not used by Windows 98 and needs no driver: VAIOSETUP.EXE gives it its name (SYSNUL98.INF)." },
+    { "PCI 14E4:1615", "Broadcom Crystal HD video decoder",
+      "Nothing on Windows 98 can use it, and there is no driver: VAIOSETUP.EXE gives it its name (SYSNUL98.INF)." },
+    { "PCI 11AB:4354", "Marvell Yukon 88E8040 Fast Ethernet (wired network)",
+      "There is no open Windows 98 driver for it yet." },
+    { "PCI 8086:A010", "Intel Atom N4xx host bridge", 0 },
+    { "PCI 8086:27BC", "Intel NM10 LPC bridge", 0 },
+    { "PCI 8086:27C1", "Intel ICH7 SATA controller (AHCI)", 0 },
+    { "USB 0A5C:219B", "Broadcom Bluetooth 2.1 module",
+      "VAIOSETUP.EXE installs its driver (W98BT.SYS) and BtTray. The driver runs the whole device: on one "
+      "of the interfaces Windows splits it into, it cannot start." },
+    { "USB 0AC8:C33F", "Samsung WebCam SCB-0340N",
+      "VAIOSETUP.EXE installs its driver (W98CAM.SYS, \"USB Video Camera\") and the Camera program." },
 };
 
 /* hardware this VAIO does not have: entries left from another computer */
